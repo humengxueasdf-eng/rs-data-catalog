@@ -220,6 +220,8 @@
       </div>
     </section>
 
+    <p id="catalog-volume" class="text-sm font-medium text-slate-700"></p>
+
     <!-- Card Gallery View -->
     <section id="card-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></section>
 
@@ -1504,6 +1506,11 @@ print("Count:", s2.size().getInfo())`
       document.getElementById('result-count').textContent = items.length;
       document.getElementById('total-count').textContent = catalogData.length;
       document.getElementById('header-total-badge').textContent = catalogData.length;
+      const includesPbArchive = catalogData.some(item => volumeLabel(item) === 'PB 级');
+      const includesBigEarthNet = catalogData.some(item => item.id === 'bigearthnet_v2');
+      const total = includesPbArchive ? '至少为 PB 量级，去重后的精确容量未知' : '去重后的精确容量未知';
+      document.getElementById('catalog-volume').textContent = '数据总量：' + total
+        + (includesBigEarthNet ? '；其中 BigEarthNet 约 110 GiB。' : '。');
 
       const cardGrid = document.getElementById('card-grid');
       const tableView = document.getElementById('table-view');
