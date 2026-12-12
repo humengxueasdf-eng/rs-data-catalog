@@ -220,6 +220,12 @@
       </div>
     </section>
 
+    <section class="bg-white border border-slate-200 rounded-xl p-4" aria-labelledby="volume-heading">
+      <h2 id="volume-heading" class="text-sm font-bold text-slate-900">全目录数据量统计</h2>
+      <p id="volume-summary" class="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-sm text-slate-700"></p>
+      <p class="mt-2 text-xs text-slate-500">容量小计仅含列出具体容量的条目。平台与归档可能重叠，景数与面积不计入容量小计，全目录实际总容量未知。</p>
+    </section>
+
     <!-- Card Gallery View -->
     <section id="card-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></section>
 
@@ -231,7 +237,7 @@
             <tr class="bg-slate-50 border-b border-slate-200 text-slate-500 font-semibold">
               <th class="py-3 px-3 w-10 text-center">对比</th>
               <th class="py-3 px-3 min-w-[180px]">数据源与板块</th>
-              <th class="py-3 px-3 min-w-[140px]">模态与分辨率</th>
+              <th class="py-3 px-3 min-w-[140px]">模态、分辨率与数据量</th>
               <th class="py-3 px-3 min-w-[170px]">格式与 Meta</th>
               <th class="py-3 px-3 min-w-[180px]">Label / 原生掩膜</th>
               <th class="py-3 px-3 min-w-[180px]">获取门槛说明</th>
@@ -576,6 +582,7 @@
       // ==================== A. 国外公益开源 (5条) ====================
       {
         id: 'sentinel_2',
+        volume: { group: 'PB 级归档', label: 'PB 级归档' },
         name: 'Sentinel-2 (哨兵二号)',
         provider: 'ESA Copernicus',
         category: 'intl_open',
@@ -613,6 +620,7 @@ print("Scene:", item.id, "Visual COG:", item.assets["visual"].href)`
       },
       {
         id: 'sentinel_1',
+        volume: { group: 'PB 级归档', label: 'PB 级归档' },
         name: 'Sentinel-1 (哨兵一号)',
         provider: 'ESA Copernicus',
         category: 'intl_open',
@@ -652,6 +660,7 @@ print("VV:", item.assets["vv"].href, "VH:", item.assets["vh"].href)`
       },
       {
         id: 'landsat_8_9',
+        volume: { group: 'PB 级归档', label: 'PB 级归档' },
         name: 'Landsat 8 / 9',
         provider: 'USGS / NASA',
         category: 'intl_open',
@@ -688,6 +697,7 @@ for it in search.items():
       },
       {
         id: 'modis_viirs',
+        volume: { group: 'PB 级归档', label: 'PB 级归档' },
         name: 'MODIS / VIIRS',
         provider: 'NASA / NOAA',
         category: 'intl_open',
@@ -752,6 +762,7 @@ print("Shape:", no2.shape, "Units:", no2.attrs.get("units"))`
       // ==================== B. 国外商业星座 (5条) ====================
       {
         id: 'planet_labs',
+        volume: { group: '其他规模描述', label: '日增数亿 km²' },
         name: 'Planet Labs (PlanetScope / SkySat / Tanager)',
         provider: 'Planet Labs',
         category: 'intl_commercial',
@@ -844,6 +855,7 @@ for col in list(catalog.get_collections())[:5]:
       },
       {
         id: 'umbra_sar',
+        volume: { group: '其他规模描述', label: '开放样本数千景' },
         name: 'Umbra Space (商业超高分 SAR)',
         provider: 'Umbra',
         category: 'intl_commercial',
@@ -872,6 +884,7 @@ aws s3 cp s3://umbra-open-data-catalog/sar-data/tasks/.../GEC.tif ./ --no-sign-r
       },
       {
         id: 'capella_iceye',
+        volume: { group: '其他规模描述', label: 'Capella 归档超数万景' },
         name: 'Capella Space / ICEYE',
         provider: 'Capella / ICEYE',
         category: 'intl_commercial',
@@ -904,6 +917,7 @@ with rasterio.open("CAPELLA_GEC.tif") as src:
       // ==================== C. 国内主流卫星 (6条) ====================
       {
         id: 'gf_series',
+        volume: { group: 'PB 级归档', label: 'PB 级归档' },
         name: '高分系列 (GF-1 至 GF-7)',
         provider: '中国资源卫星应用中心 (CRESDA)',
         category: 'cn_domestic',
@@ -962,6 +976,7 @@ with rasterio.open("ZY1E_AHSI_VNIR_SWIR.tif") as src:
       },
       {
         id: 'fy_series',
+        volume: { group: 'PB 级归档', label: 'PB 级归档' },
         name: '风云系列 (FY-3 极轨 / FY-4 静止)',
         provider: '国家卫星气象中心 (NSMC)',
         category: 'cn_domestic',
@@ -1018,6 +1033,7 @@ with h5py.File("H1C_OPER_OCT_L2A.h5", "r") as f:
       },
       {
         id: 'jilin_1',
+        volume: { group: '其他规模描述', label: '日增数百万 km²' },
         name: '吉林一号 (Jilin-1)',
         provider: '长光卫星',
         category: 'cn_domestic',
@@ -1075,6 +1091,7 @@ Map.addLayer(col.median(), {bands: ["B4","B3","B2"], min: 0, max: 3000}, "RGB");
       // ==================== D. AI 带标注基准集与统一检索枢纽 (6条) ====================
       {
         id: 'bigearthnet_v2',
+        volume: { group: '已列容量', label: '约 110 GiB · 54.9 万对切片', componentsGiB: [59, 51] },
         name: 'BigEarthNet v2.0 (reBEN)',
         provider: 'TU Berlin',
         category: 'ml_ready_hubs',
@@ -1104,6 +1121,7 @@ print("Tensor:", sample["image"].shape, "Multi-label:", sample["label"])`
       },
       {
         id: 'dynamic_world',
+        volume: { group: '其他规模描述', label: 'T/P 级按需切片' },
         name: 'Dynamic World',
         provider: 'Google / WRI',
         category: 'ml_ready_hubs',
@@ -1133,6 +1151,7 @@ Map.addLayer(modeLabel, {min: 0, max: 8}, "Dynamic World");`
       },
       {
         id: 'fmow',
+        volume: { group: '其他规模描述', label: '超 100 万张影像' },
         name: 'fMoW (Functional Map of the World)',
         provider: 'IARPA / Stanford',
         category: 'ml_ready_hubs',
@@ -1158,6 +1177,7 @@ aws s3 ls s3://spacenet-dataset/Hosted-Datasets/fmow/ --no-sign-request`
       },
       {
         id: 'fair1m_dota',
+        volume: { group: '其他规模描述', label: '数十万至百万级目标' },
         name: 'FAIR1M / DOTA-v2.0',
         provider: '中科院空天院 / 武汉大学',
         category: 'ml_ready_hubs',
@@ -1188,6 +1208,7 @@ with open("P0001.txt", "r") as f:
       },
       {
         id: 'planetary_stac',
+        volume: { group: 'PB 级平台', label: '平台可访问 PB 级' },
         name: 'Microsoft Planetary Computer & STAC Index',
         provider: 'Microsoft / STAC 社区',
         category: 'ml_ready_hubs',
@@ -1220,6 +1241,7 @@ print("Collections:", [c.id for c in list(catalog.get_collections())[:8]])`
       },
       {
         id: 'gee_pie_engine',
+        volume: { group: 'PB 级平台', label: '平台可访问 PB 级' },
         name: 'Google Earth Engine (GEE) & PIE-Engine',
         provider: 'Google / 航天宏图',
         category: 'ml_ready_hubs',
@@ -1466,7 +1488,46 @@ print("Count:", s2.size().getInfo())`
       }).join('');
     }
 
+    const embeddedVolumes = new Map(EMBEDDED_CATALOG_DATA.map(item => [item.id, item.volume]));
+    function volumeInfo(item) {
+      const known = item.volume || embeddedVolumes.get(item.id);
+      if (known) return known;
+      if (item.id.startsWith('custom_') && item.volume_coverage && item.volume_coverage !== '按需归档') {
+        return { group: '自填规模说明', label: item.volume_coverage };
+      }
+      return { group: '未列数量', label: '未列数量' };
+    }
+
+    function volumeBadge(item) {
+      const span = document.createElement('span');
+      span.className = 'inline-block px-2 py-0.5 rounded-full text-[10px] font-medium bg-teal-50 text-teal-800 border border-teal-200';
+      span.textContent = '数据量 · ' + volumeInfo(item).label;
+      span.title = item.volume_coverage || '';
+      return span.outerHTML;
+    }
+
+    function renderVolumeSummary() {
+      const counts = new Map(['已列容量', 'PB 级归档', 'PB 级平台', '其他规模描述', '未列数量'].map(group => [group, 0]));
+      let sumGiB = 0;
+      for (const item of catalogData) {
+        const volume = volumeInfo(item);
+        counts.set(volume.group, (counts.get(volume.group) || 0) + 1);
+        for (const size of volume.componentsGiB || []) sumGiB += size;
+      }
+      const labels = [
+        `全部 ${catalogData.length} 个数据源`,
+        `容量小计 ${counts.get('已列容量') ? '约 ' + sumGiB.toLocaleString() + ' GiB' : '未知'}`,
+        ...Array.from(counts, ([group, count]) => `${group} ${count} 项`)
+      ];
+      document.getElementById('volume-summary').replaceChildren(...labels.map(label => {
+        const span = document.createElement('span');
+        span.textContent = label;
+        return span;
+      }));
+    }
+
     function renderResults() {
+      renderVolumeSummary();
       const items = getFilteredData();
       document.getElementById('result-count').textContent = items.length;
       document.getElementById('total-count').textContent = catalogData.length;
@@ -1534,6 +1595,7 @@ print("Count:", s2.size().getInfo())`
               </div>
 
               <div class="flex items-center gap-1.5 flex-wrap mt-2.5">
+                ${volumeBadge(item)}
                 <span class="px-2 py-0.5 rounded-full text-[10px] font-medium ${acc.cls}">${acc.label}</span>
                 ${item.has_semantic_label
                   ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-purple-50 text-purple-700 border border-purple-200">带语义 Label</span>'
@@ -1590,6 +1652,7 @@ print("Count:", s2.size().getInfo())`
             <td class="py-3 px-3">
               <div class="font-medium text-slate-800">${item.modality}</div>
               <div class="font-mono text-[11px] text-blue-700 mt-0.5">${item.spatial_res}</div>
+              ${volumeBadge(item)}
             </td>
             <td class="py-3 px-3">
               <div class="font-mono text-[11px] text-slate-800">${item.file_format}</div>
@@ -2057,7 +2120,7 @@ print("Count:", s2.size().getInfo())`
       try {
         const cloneDoc = document.documentElement.cloneNode(true);
         const dataScript = cloneDoc.querySelector('#embedded-catalog-script');
-        const safeCatalogJson = JSON.stringify(catalogData).replace(/<\/script>/gi, '<\\/script>');
+        const safeCatalogJson = JSON.stringify(catalogData.map(item => ({ ...item, volume: volumeInfo(item) }))).replace(/<\/script>/gi, '<\\/script>');
         const safeImagesJson = JSON.stringify(customImages).replace(/<\/script>/gi, '<\\/script>');
         dataScript.textContent = `\nconst EMBEDDED_CATALOG_DATA = ${safeCatalogJson};\nconst EMBEDDED_CUSTOM_IMAGES = ${safeImagesJson};\n`;
 
