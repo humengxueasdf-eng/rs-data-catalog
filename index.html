@@ -1,0 +1,2160 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>卫星遥感数据源全景检索台 v2.0 | RS Data Catalog Explorer</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'PingFang SC', 'Microsoft YaHei', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #f8fafc;
+      color: #0f172a;
+      -webkit-font-smoothing: antialiased;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    .card-hover {
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+    }
+    .card-hover:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 24px -6px rgba(15, 23, 42, 0.08), 0 4px 10px -4px rgba(15, 23, 42, 0.04);
+      border-color: #93c5fd;
+    }
+    .fade-in { animation: fadeIn 0.18s ease-out forwards; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .tile-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      grid-template-rows: repeat(2, 1fr);
+      width: 100%;
+      height: 100%;
+    }
+    .tile-grid img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+    .drop-active {
+      outline: 2px dashed #0d9488;
+      outline-offset: -4px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col pb-24">
+
+  <!-- ==================== TOP NAVIGATION ==================== -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <!-- Brand -->
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-700 to-teal-600 flex items-center justify-center text-white shadow-sm shrink-0">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 21a9.004 9.004 0 008.716-6.747M12 21a9.004 9.004 0 01-8.716-6.747M12 21c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3m0 18c-2.485 0-4.5-4.03-4.5-9S9.515 3 12 3m0 0a8.997 8.997 0 017.843 4.582M12 3a8.997 8.997 0 00-7.843 4.582m15.686 0A11.953 11.953 0 0112 10.5c-2.998 0-5.74-1.1-7.843-2.918m15.686 0A8.959 8.959 0 0121 12c0 .778-.099 1.533-.284 2.253m0 0A17.919 17.919 0 0112 16.5c-3.162 0-6.133-.815-8.716-2.247m0 0A9.015 9.015 0 013 12c0-1.605.42-3.113 1.157-4.418" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h1 class="text-base sm:text-lg font-bold text-slate-900 tracking-tight">卫星遥感数据源全景检索台</h1>
+              <span class="text-[11px] font-mono font-semibold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200">v2.0 交付版 · 收录 <span id="header-total-badge">22</span> 源</span>
+            </div>
+            <p class="text-[11px] text-slate-500 mt-0.5">国内外卫星源 &amp; AI 基准库 · 真实卫星瓦片 / STAC 实时快视图 / 官方直达入口 / 获取门槛避坑指南</p>
+          </div>
+        </div>
+
+        <!-- Controls -->
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- View Switcher -->
+          <div class="inline-flex rounded-lg border border-slate-200 bg-slate-100 p-0.5">
+            <button id="btn-view-card" onclick="setViewMode('card')" class="px-2.5 py-1.5 rounded-md text-xs font-medium transition bg-white text-slate-900 shadow-sm flex items-center gap-1.5">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
+              卡片画廊
+            </button>
+            <button id="btn-view-table" onclick="setViewMode('table')" class="px-2.5 py-1.5 rounded-md text-xs font-medium transition text-slate-600 hover:text-slate-900 flex items-center gap-1.5">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+              紧凑总表
+            </button>
+          </div>
+
+          <!-- Export Dropdown -->
+          <div class="relative" id="export-dropdown-wrapper">
+            <button onclick="toggleExportMenu()" class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-medium flex items-center gap-1.5 shadow-sm transition">
+              <svg class="w-3.5 h-3.5 text-teal-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+              一键导出
+              <svg class="w-3 h-3 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+            </button>
+            <div id="export-menu" class="hidden absolute right-0 mt-1.5 w-64 bg-white rounded-xl border border-slate-200 shadow-xl py-1.5 z-40 text-xs">
+              <div class="px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400">导出当前筛选数据</div>
+              <button onclick="exportData('csv')" class="w-full text-left px-3 py-2 hover:bg-slate-50 text-slate-700 flex items-center justify-between">
+                <span>Excel 友好表格 (UTF-8 BOM)</span><span class="font-mono text-[10px] text-slate-400">.csv</span>
+              </button>
+              <button onclick="exportData('markdown')" class="w-full text-left px-3 py-2 hover:bg-slate-50 text-slate-700 flex items-center justify-between">
+                <span>飞书 / GitHub 调研报告</span><span class="font-mono text-[10px] text-slate-400">.md</span>
+              </button>
+              <button onclick="exportData('json')" class="w-full text-left px-3 py-2 hover:bg-slate-50 text-slate-700 flex items-center justify-between">
+                <span>结构化主索引</span><span class="font-mono text-[10px] text-slate-400">.json</span>
+              </button>
+              <div class="my-1 border-t border-slate-100"></div>
+              <div class="px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-teal-600">课题组零依赖交付</div>
+              <button onclick="exportStandaloneHtml()" class="w-full text-left px-3 py-2 hover:bg-teal-50 text-teal-800 font-medium flex items-center justify-between">
+                <span>打包导出含已上传样图的单文件 HTML</span><span class="font-mono text-[10px] text-teal-600">.html</span>
+              </button>
+              <div class="my-1 border-t border-slate-100"></div>
+              <button onclick="resetCustomData()" class="w-full text-left px-3 py-2 hover:bg-red-50 text-red-600">
+                恢复默认 22 条权威数据
+              </button>
+            </div>
+          </div>
+
+          <!-- Add Source -->
+          <button onclick="openAddModal()" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium flex items-center gap-1.5 shadow-sm transition">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+            新增数据源
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN WORKSPACE ==================== -->
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-4 flex-1">
+
+    <!-- Quick Scenario Presets -->
+    <section class="mb-3.5">
+      <div class="flex items-center gap-1.5 flex-wrap">
+        <span class="text-xs font-semibold text-slate-500 flex items-center gap-1 mr-1">
+          <svg class="w-3.5 h-3.5 text-teal-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+          场景一键选型：
+        </span>
+        <div id="preset-bar" class="flex items-center gap-1.5 flex-wrap"></div>
+      </div>
+    </section>
+
+    <!-- Multi-dimensional Filter Panel -->
+    <section class="bg-white rounded-xl border border-slate-200 p-4 mb-5 shadow-sm">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-3.5 border-b border-slate-100">
+        <div id="category-tabs" class="flex items-center gap-1.5 flex-wrap"></div>
+        <div class="relative w-full md:w-80">
+          <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+          <input id="search-input" type="text" placeholder="搜索卫星、波段、COG、STAC、RPC、门槛..." class="w-full pl-9 pr-8 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500 transition" />
+          <button id="clear-search-btn" onclick="clearSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-5 gap-2.5 pt-3 items-end">
+        <div>
+          <label class="block text-[11px] font-medium text-slate-500 mb-1">传感器模态</label>
+          <select id="filter-modality" onchange="applyFilters()" class="w-full text-xs bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-slate-700 focus:outline-none focus:border-blue-500">
+            <option value="all">全部模态</option>
+            <option value="光学多光谱">光学多光谱</option>
+            <option value="亚米级光学">亚米级光学</option>
+            <option value="SAR雷达">SAR 雷达</option>
+            <option value="高光谱">高光谱</option>
+            <option value="热红外与气象">热红外与气象</option>
+            <option value="视频与夜光">视频与夜光</option>
+            <option value="多模态与枢纽">多模态与枢纽</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-medium text-slate-500 mb-1">分辨率档位</label>
+          <select id="filter-res" onchange="applyFilters()" class="w-full text-xs bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-slate-700 focus:outline-none focus:border-blue-500">
+            <option value="all">全部分辨率</option>
+            <option value="submeter">亚米级 (≤ 1m)</option>
+            <option value="high">高分 (1m – 5m)</option>
+            <option value="medium">中分 (10m – 30m)</option>
+            <option value="coarse">宽幅 / 气象 (≥ 100m)</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-medium text-slate-500 mb-1">获取门槛</label>
+          <select id="filter-access" onchange="applyFilters()" class="w-full text-xs bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-slate-700 focus:outline-none focus:border-blue-500">
+            <option value="all">全部门槛</option>
+            <option value="free_open">完全免费免审批</option>
+            <option value="free_reg">免费注册可下</option>
+            <option value="edu_apply">高校/科研可免费申请</option>
+            <option value="commercial_open_sample">商业付费·含免费开放样本</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-medium text-slate-500 mb-1">语义标注 (AI Label)</label>
+          <select id="filter-label" onchange="applyFilters()" class="w-full text-xs bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-slate-700 focus:outline-none focus:border-blue-500">
+            <option value="all">全部标注情况</option>
+            <option value="yes">含语义标注 (可直接训练)</option>
+            <option value="no">无语义标注 (原始影像/掩膜)</option>
+          </select>
+        </div>
+
+        <div class="col-span-2 sm:col-span-4 lg:col-span-1 flex items-center justify-between lg:justify-end gap-2 pb-1">
+          <span class="text-xs text-slate-500">命中 <strong id="result-count" class="font-mono text-blue-600">22</strong> / <span id="total-count" class="font-mono">22</span></span>
+          <button onclick="resetAllFilters()" class="text-xs text-slate-500 hover:text-blue-600 underline underline-offset-2 transition">重置筛选</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Card Gallery View -->
+    <section id="card-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></section>
+
+    <!-- Compact Table View -->
+    <section id="table-view" class="hidden bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead>
+            <tr class="bg-slate-50 border-b border-slate-200 text-slate-500 font-semibold">
+              <th class="py-3 px-3 w-10 text-center">对比</th>
+              <th class="py-3 px-3 min-w-[180px]">数据源与板块</th>
+              <th class="py-3 px-3 min-w-[140px]">模态与分辨率</th>
+              <th class="py-3 px-3 min-w-[170px]">格式与 Meta</th>
+              <th class="py-3 px-3 min-w-[180px]">Label / 原生掩膜</th>
+              <th class="py-3 px-3 min-w-[180px]">获取门槛说明</th>
+              <th class="py-3 px-3 min-w-[140px]">官方直达链接</th>
+              <th class="py-3 px-3 text-right">操作</th>
+            </tr>
+          </thead>
+          <tbody id="table-body" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Empty State -->
+    <section id="empty-state" class="hidden py-16 text-center bg-white rounded-xl border border-dashed border-slate-300">
+      <h3 class="text-sm font-semibold text-slate-800">未找到匹配的卫星遥感数据源</h3>
+      <p class="text-xs text-slate-500 mt-1">尝试放宽筛选条件，或点击右上角“+ 新增数据源”录入自定义条目。</p>
+      <button onclick="resetAllFilters()" class="mt-4 px-4 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-medium hover:bg-blue-700 transition">重置所有筛选条件</button>
+    </section>
+  </main>
+
+  <!-- ==================== FLOATING COMPARISON BAR ==================== -->
+  <div id="compare-bar" class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-40 w-[94%] max-w-4xl bg-slate-900/95 backdrop-blur text-white rounded-2xl shadow-2xl border border-slate-700 px-4 py-3 flex flex-col sm:flex-row items-center justify-between gap-3 fade-in">
+    <div class="flex items-center gap-3 flex-wrap">
+      <div class="flex items-center gap-1.5 text-xs font-semibold text-teal-400 shrink-0">
+        对比篮 (<span id="compare-count" class="font-mono">0</span>/4)
+      </div>
+      <div id="compare-pills" class="flex items-center gap-1.5 flex-wrap"></div>
+    </div>
+    <div class="flex items-center gap-2 shrink-0">
+      <button onclick="clearCompare()" class="px-2.5 py-1.5 rounded-lg text-xs text-slate-300 hover:text-white hover:bg-slate-800 transition">清空</button>
+      <button onclick="openCompareModal()" class="px-4 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold shadow transition">展开横向对比矩阵</button>
+    </div>
+  </div>
+
+  <!-- ==================== DETAIL INSPECTOR MODAL ==================== -->
+  <div id="detail-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-6xl max-h-[92vh] flex flex-col overflow-hidden fade-in">
+      <!-- Modal Header -->
+      <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between bg-slate-50/90">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span id="detail-cat-badge" class="text-[11px] font-medium px-2 py-0.5 rounded-md shrink-0"></span>
+          <h2 id="detail-title" class="text-base sm:text-lg font-bold text-slate-900 truncate"></h2>
+          <span id="detail-provider" class="hidden md:inline text-xs text-slate-500 truncate"></span>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button onclick="copyCurrentItemMarkdown()" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-medium transition">复制 Markdown 行</button>
+          <button onclick="closeDetailModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="p-5 overflow-y-auto flex-1">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+
+          <!-- LEFT: Real Satellite Imagery Preview Engine -->
+          <div class="lg:col-span-6 flex flex-col gap-3">
+            <!-- AOI & STAC Controls -->
+            <div class="flex items-center justify-between flex-wrap gap-2">
+              <div class="flex items-center gap-1.5 flex-wrap" id="aoi-switcher">
+                <!-- 4 AOI buttons -->
+              </div>
+              <button id="btn-fetch-stac" onclick="fetchStacLivePreview()" class="hidden px-2.5 py-1 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-[11px] font-medium flex items-center gap-1 shadow-sm transition">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                <span id="btn-fetch-stac-text">拉取 STAC 实时样图</span>
+              </button>
+            </div>
+
+            <!-- Interactive Real Image Viewport (supports Drag & Drop + Paste + Hover WGS84) -->
+            <div id="imagery-viewport" class="relative rounded-xl overflow-hidden border border-slate-300 bg-slate-900 aspect-[16/10] shadow-inner select-none"
+                 ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDropImage(event)">
+              <!-- Content injected dynamically: either Custom Image, STAC Live Image, or Esri 2x2 Tile Grid -->
+              <div id="viewport-media" class="w-full h-full"></div>
+
+              <!-- Honest Source Watermark Badge -->
+              <div id="viewport-source-badge" class="absolute top-2.5 left-2.5 max-w-[85%] px-2.5 py-1 rounded-md bg-slate-900/80 text-white text-[10px] leading-snug backdrop-blur pointer-events-none border border-white/10"></div>
+
+              <!-- GSD Scale Bar (Bottom-Left) -->
+              <div id="viewport-scale-bar" class="absolute bottom-2.5 left-2.5 px-2 py-1 rounded bg-slate-900/75 text-white font-mono text-[10px] backdrop-blur pointer-events-none flex items-center gap-2">
+                <span class="inline-block h-1.5 w-12 border-b-2 border-l-2 border-r-2 border-white"></span>
+                <span id="gsd-scale-label">~10m/px</span>
+              </div>
+
+              <!-- Hover WGS84 Coordinate Readout (Bottom-Right) -->
+              <div id="viewport-coord-badge" class="absolute bottom-2.5 right-2.5 px-2 py-1 rounded bg-slate-900/80 text-teal-300 font-mono text-[10px] backdrop-blur pointer-events-none">
+                悬停探测 WGS84 经纬度
+              </div>
+            </div>
+
+            <!-- STAC Real Metadata Strip (shown when STAC live preview is loaded) -->
+            <div id="stac-meta-strip" class="hidden p-2.5 rounded-xl bg-teal-50 border border-teal-200 text-[11px] text-teal-900 flex flex-wrap items-center justify-between gap-2">
+              <div class="space-y-0.5">
+                <div class="font-semibold text-teal-800">STAC 实时快视图已加载</div>
+                <div id="stac-meta-details" class="font-mono text-[10px] text-teal-700"></div>
+              </div>
+              <button onclick="restoreTilePreview()" class="px-2 py-1 rounded bg-white border border-teal-300 text-teal-700 hover:bg-teal-100 text-[10px] font-medium">切回多分辨率底图</button>
+            </div>
+
+            <!-- Local Real Sample Image Binding Bar -->
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+              <div class="text-slate-600">
+                <span class="font-semibold text-slate-800">绑定本地官方原图：</span>支持点击上传、拖入图片或直接 <kbd class="px-1.5 py-0.5 bg-white border border-slate-300 rounded font-mono text-[10px]">Ctrl+V</kbd> 粘贴截图
+              </div>
+              <div class="flex items-center gap-1.5">
+                <label class="cursor-pointer px-2.5 py-1 rounded-lg bg-white border border-slate-300 hover:border-blue-500 hover:text-blue-600 text-slate-700 font-medium transition">
+                  上传图片
+                  <input type="file" accept="image/*" class="hidden" onchange="handleCustomImageUpload(event)" />
+                </label>
+                <button id="btn-clear-custom-img" onclick="clearCustomImage()" class="hidden px-2.5 py-1 rounded-lg bg-red-50 border border-red-200 text-red-600 hover:bg-red-100 font-medium transition">清除绑定</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- RIGHT: 3-Tab Technical & Access Inspector -->
+          <div class="lg:col-span-6 flex flex-col">
+            <!-- Tabs -->
+            <div class="flex items-center gap-1 border-b border-slate-200 mb-3.5">
+              <button id="tab-btn-overview" onclick="setDetailTab('overview')" class="px-3.5 py-2 text-xs font-semibold border-b-2 border-blue-600 text-blue-600 transition">核心参数与获取门槛</button>
+              <button id="tab-btn-format" onclick="setDetailTab('format')" class="px-3.5 py-2 text-xs font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition">格式与 Meta / Label</button>
+              <button id="tab-btn-code" onclick="setDetailTab('code')" class="px-3.5 py-2 text-xs font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition">Python 按需拉取代码</button>
+            </div>
+
+            <!-- Tab 1: Overview & Access Threshold -->
+            <div id="tab-panel-overview" class="space-y-3.5 text-xs">
+              <!-- Highlighted Access Threshold Box -->
+              <div class="p-3.5 rounded-xl bg-amber-50/80 border border-amber-200">
+                <div class="flex items-center justify-between gap-2 mb-1.5">
+                  <span class="font-bold text-amber-900 flex items-center gap-1.5">
+                    <svg class="w-4 h-4 text-amber-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/></svg>
+                    获取门槛与实操避坑说明
+                  </span>
+                  <span id="detail-access-badge"></span>
+                </div>
+                <p id="detail-access-threshold" class="text-amber-950 leading-relaxed"></p>
+              </div>
+
+              <!-- Direct Official Portals -->
+              <div class="p-3.5 rounded-xl bg-blue-50/60 border border-blue-200/80">
+                <div class="text-[11px] font-semibold text-blue-900 mb-2">官方直达检索 / 下载 / 样例入口</div>
+                <div id="detail-portals" class="flex flex-wrap gap-2"></div>
+              </div>
+
+              <!-- Key Specs Grid -->
+              <div class="grid grid-cols-2 gap-2.5">
+                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                  <div class="text-[11px] text-slate-500">传感器模态</div>
+                  <div id="detail-modality" class="font-semibold text-slate-900 mt-0.5"></div>
+                </div>
+                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                  <div class="text-[11px] text-slate-500">空间分辨率</div>
+                  <div id="detail-res" class="font-mono font-semibold text-blue-700 mt-0.5"></div>
+                </div>
+              </div>
+
+              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                <div><span class="text-slate-500 font-medium">波段与重访：</span><span id="detail-bands" class="text-slate-800"></span></div>
+                <div><span class="text-slate-500 font-medium">数据量与覆盖：</span><span id="detail-volume" class="text-slate-800"></span></div>
+              </div>
+            </div>
+
+            <!-- Tab 2: Format, Meta & Label -->
+            <div id="tab-panel-format" class="hidden space-y-3 text-xs">
+              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                <div class="text-[11px] font-semibold text-slate-500 uppercase mb-1">存储与分发格式 (File Format)</div>
+                <div id="detail-format" class="font-mono text-slate-900 bg-white px-2.5 py-1.5 rounded-lg border border-slate-200"></div>
+              </div>
+              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                <div class="text-[11px] font-semibold text-slate-500 uppercase mb-1">元数据规范 (Metadata Spec)</div>
+                <div id="detail-meta" class="font-mono text-slate-800 leading-relaxed"></div>
+              </div>
+              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                <div class="flex items-center justify-between mb-1">
+                  <span class="text-[11px] font-semibold text-slate-500 uppercase">标注与原生掩膜 (Label / QA Mask)</span>
+                  <span id="detail-label-badge"></span>
+                </div>
+                <div id="detail-label" class="text-slate-800 leading-relaxed"></div>
+              </div>
+            </div>
+
+            <!-- Tab 3: Python / GEE Code Snippet -->
+            <div id="tab-panel-code" class="hidden space-y-2.5">
+              <div class="rounded-xl border border-slate-800 bg-slate-900 overflow-hidden">
+                <div class="px-3.5 py-2 bg-slate-800/90 border-b border-slate-700 flex items-center justify-between">
+                  <span class="text-[11px] font-mono text-slate-300">按需检索 / 读取示例代码</span>
+                  <button onclick="copyCodeSnippet()" class="px-2.5 py-1 rounded bg-teal-600 hover:bg-teal-500 text-white text-[11px] font-medium transition">一键复制代码</button>
+                </div>
+                <pre id="detail-code" class="p-4 text-[11px] font-mono text-slate-200 overflow-x-auto leading-relaxed max-h-[340px]"></pre>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== COMPARISON MATRIX MODAL ==================== -->
+  <div id="compare-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-6xl max-h-[90vh] flex flex-col overflow-hidden fade-in">
+      <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+        <div>
+          <h2 class="text-base font-bold text-slate-900">数据源横向对比矩阵</h2>
+          <p class="text-[11px] text-slate-500">支持最多 4 项核心指标、获取门槛与官方直达入口并排比对</p>
+        </div>
+        <button onclick="closeCompareModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="p-5 overflow-auto flex-1" id="compare-table-container"></div>
+    </div>
+  </div>
+
+  <!-- ==================== ADD NEW SOURCE MODAL ==================== -->
+  <div id="add-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden fade-in">
+      <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+        <h2 class="text-base font-bold text-slate-900">新增自定义卫星遥感数据源</h2>
+        <button onclick="closeAddModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form id="add-source-form" onsubmit="handleAddSource(event)" class="p-5 overflow-y-auto space-y-3 text-xs">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-medium text-slate-700 mb-1">数据源名称 *</label>
+            <input name="name" required placeholder="例如：NAIP 美国航空高分影像" class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:border-blue-500" />
+          </div>
+          <div>
+            <label class="block font-medium text-slate-700 mb-1">运营机构 / 发布方 *</label>
+            <input name="provider" required placeholder="例如：USDA" class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:border-blue-500" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block font-medium text-slate-700 mb-1">所属板块</label>
+            <select name="category" class="w-full px-3 py-2 border border-slate-200 rounded-lg bg-white">
+              <option value="intl_open">国外公益开源</option>
+              <option value="intl_commercial">国外商业星座</option>
+              <option value="cn_domestic">国内主流卫星</option>
+              <option value="ml_ready_hubs">带标注 AI 基准与枢纽</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-medium text-slate-700 mb-1">传感器模态</label>
+            <select name="modality" class="w-full px-3 py-2 border border-slate-200 rounded-lg bg-white">
+              <option value="光学多光谱">光学多光谱</option>
+              <option value="亚米级光学">亚米级光学</option>
+              <option value="SAR雷达">SAR雷达</option>
+              <option value="高光谱">高光谱</option>
+              <option value="热红外与气象">热红外与气象</option>
+              <option value="视频与夜光">视频与夜光</option>
+              <option value="多模态与枢纽">多模态与枢纽</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-medium text-slate-700 mb-1">分辨率档位</label>
+            <select name="res_tier" class="w-full px-3 py-2 border border-slate-200 rounded-lg bg-white">
+              <option value="submeter">亚米级 (≤1m)</option>
+              <option value="high">高分 (1–5m)</option>
+              <option value="medium">中分 (10–30m)</option>
+              <option value="coarse">宽幅 (≥100m)</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-medium text-slate-700 mb-1">空间分辨率明细 *</label>
+            <input name="spatial_res" required placeholder="例如：0.6m RGB+NIR" class="w-full px-3 py-2 border border-slate-200 rounded-lg" />
+          </div>
+          <div>
+            <label class="block font-medium text-slate-700 mb-1">波段与重访周期</label>
+            <input name="bands_revisit" placeholder="例如：4波段，2–3年全美更新" class="w-full px-3 py-2 border border-slate-200 rounded-lg" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-medium text-slate-700 mb-1">存储格式</label>
+            <input name="file_format" placeholder="例如：COG GeoTIFF" class="w-full px-3 py-2 border border-slate-200 rounded-lg font-mono" />
+          </div>
+          <div>
+            <label class="block font-medium text-slate-700 mb-1">Meta 元数据</label>
+            <input name="metadata_spec" placeholder="例如：STAC JSON" class="w-full px-3 py-2 border border-slate-200 rounded-lg font-mono" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-medium text-slate-700 mb-1">获取门槛档位</label>
+            <select name="access_tier" class="w-full px-3 py-2 border border-slate-200 rounded-lg bg-white">
+              <option value="free_open">完全免费免审批</option>
+              <option value="free_reg">免费注册可下</option>
+              <option value="edu_apply">高校/科研可免费申请</option>
+              <option value="commercial_open_sample">商业付费·含免费开放样本</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-medium text-slate-700 mb-1">是否含语义标注</label>
+            <select name="has_semantic_label" class="w-full px-3 py-2 border border-slate-200 rounded-lg bg-white">
+              <option value="false">否（原始影像/质量掩膜）</option>
+              <option value="true">是（带语义 Label 可直接训练）</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block font-medium text-slate-700 mb-1">Label / 掩膜说明</label>
+          <input name="label_qa_spec" placeholder="例如：无语义标注；自带云掩膜" class="w-full px-3 py-2 border border-slate-200 rounded-lg" />
+        </div>
+        <div>
+          <label class="block font-medium text-slate-700 mb-1">获取门槛实操说明</label>
+          <input name="access_threshold_detail" placeholder="例如：完全免费免审批，Planetary Computer 直接 STAC 拉取" class="w-full px-3 py-2 border border-slate-200 rounded-lg" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-medium text-slate-700 mb-1">官方直达 URL</label>
+            <input name="portal_url" type="url" placeholder="https://..." class="w-full px-3 py-2 border border-slate-200 rounded-lg font-mono" />
+          </div>
+          <div>
+            <label class="block font-medium text-slate-700 mb-1">数据量与覆盖</label>
+            <input name="volume_coverage" placeholder="例如：TB 级区域归档" class="w-full px-3 py-2 border border-slate-200 rounded-lg" />
+          </div>
+        </div>
+        <div class="pt-2 flex justify-end gap-2 border-t border-slate-100">
+          <button type="button" onclick="closeAddModal()" class="px-4 py-2 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 font-medium">取消</button>
+          <button type="submit" class="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-medium shadow-sm">保存到检索台</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toast" class="hidden fixed top-16 right-4 z-[60] bg-slate-900 text-white text-xs font-medium px-4 py-2.5 rounded-xl shadow-lg border border-slate-700 flex items-center gap-2 fade-in">
+    <span class="w-2 h-2 rounded-full bg-teal-400"></span>
+    <span id="toast-msg"></span>
+  </div>
+
+  <!-- ==================== EMBEDDED DATA & LOGIC ==================== -->
+  <script id="embedded-catalog-script">
+    // -------------------------------------------------------------------------
+    // 1. 22 AUTHORITATIVE DOMESTIC & INTERNATIONAL SOURCES
+    // -------------------------------------------------------------------------
+    const EMBEDDED_CATALOG_DATA = [
+      // ==================== A. 国外公益开源 (5条) ====================
+      {
+        id: 'sentinel_2',
+        name: 'Sentinel-2 (哨兵二号)',
+        provider: 'ESA Copernicus',
+        category: 'intl_open',
+        modality: '光学多光谱',
+        spatial_res: '10m / 20m / 60m',
+        res_tier: 'medium',
+        bands_revisit: '13 波段光学多光谱 (RGB/红边/NIR/SWIR)；双星重访 5 天 (中高纬 2–3 天)',
+        file_format: '.SAFE (JP2) / 云端 COG GeoTIFF',
+        metadata_spec: 'MTD_MSIL2A.xml + STAC JSON (云量、太阳/观测角、处理基线)',
+        has_semantic_label: false,
+        label_qa_spec: '无语义标注；L2A 自带 SCL 场景分类图与 CLM/CLP 云概率掩膜',
+        volume_coverage: '2015 年至今全球覆盖，单景 0.5–1GB，总归档 PB 级',
+        access_tier: 'free_open',
+        access_threshold_detail: '完全免费商用；AWS Earth Search / Planetary Computer 免登录 STAC 局部裁剪切片，CDSE 免费注册可下整景 .SAFE 包。',
+        portals: [
+          { label: 'Copernicus Browser', url: 'https://browser.dataspace.copernicus.eu/' },
+          { label: 'Planetary Computer', url: 'https://planetarycomputer.microsoft.com/dataset/sentinel-2-l2a' },
+          { label: 'AWS Open Data', url: 'https://registry.opendata.aws/sentinel-2-l2a-cogs/' }
+        ],
+        sample_tile_zoom: 13,
+        stac_config: { provider: 'earth_search', collection: 'sentinel-2-l2a' },
+        code_snippet: `# 使用 pystac-client 免登录从 AWS Earth Search 检索 Sentinel-2 L2A (COG)
+import pystac_client, rasterio
+
+catalog = pystac_client.Client.open("https://earth-search.aws.element84.com/v1")
+search = catalog.search(
+    collections=["sentinel-2-l2a"],
+    bbox=[121.35, 31.15, 121.65, 31.38],
+    datetime="2025-04-01/2025-06-01",
+    query={"eo:cloud_cover": {"lt": 15}},
+    max_items=5
+)
+item = next(search.items())
+print("Scene:", item.id, "Visual COG:", item.assets["visual"].href)`
+      },
+      {
+        id: 'sentinel_1',
+        name: 'Sentinel-1 (哨兵一号)',
+        provider: 'ESA Copernicus',
+        category: 'intl_open',
+        modality: 'SAR雷达',
+        spatial_res: '5m – 20m (IW 模式约 10m)',
+        res_tier: 'medium',
+        bands_revisit: 'C 波段主动微波 SAR (VV+VH 双极化)；全天候穿云，重访 6–12 天',
+        file_format: '.SAFE (GRD GeoTIFF / SLC 复数) / RTC COG',
+        metadata_spec: 'XML 轨道星历、入射角、辐射定标 LUT、极化方式 + STAC JSON',
+        has_semantic_label: false,
+        label_qa_spec: '无语义标注；自带噪声矢量与辐射校准掩膜',
+        volume_coverage: '2014 年至今全球 PB 级归档',
+        access_tier: 'free_open',
+        access_threshold_detail: '完全免费开源；ASF 或 CDSE 免费注册下载原始 GRD/SLC，Planetary Computer 直接提供地形辐射校正后的 RTC COG。',
+        portals: [
+          { label: 'ASF Vertex 检索', url: 'https://search.asf.alaska.edu/' },
+          { label: 'Copernicus Browser', url: 'https://browser.dataspace.copernicus.eu/' },
+          { label: 'Planetary Computer RTC', url: 'https://planetarycomputer.microsoft.com/dataset/sentinel-1-rtc' }
+        ],
+        sample_tile_zoom: 13,
+        stac_config: { provider: 'planetary_computer', collection: 'sentinel-1-rtc' },
+        code_snippet: `# 通过 Planetary Computer 获取已完成地形辐射校正的 Sentinel-1 RTC
+import pystac_client, planetary_computer
+
+catalog = pystac_client.Client.open(
+    "https://planetarycomputer.microsoft.com/api/stac/v1",
+    modifier=planetary_computer.sign_inplace
+)
+search = catalog.search(
+    collections=["sentinel-1-rtc"],
+    bbox=[121.35, 31.15, 121.65, 31.38],
+    datetime="2025-05-01/2025-06-01",
+    max_items=3
+)
+item = next(search.items())
+print("VV:", item.assets["vv"].href, "VH:", item.assets["vh"].href)`
+      },
+      {
+        id: 'landsat_8_9',
+        name: 'Landsat 8 / 9',
+        provider: 'USGS / NASA',
+        category: 'intl_open',
+        modality: '光学多光谱',
+        spatial_res: '30m 多光谱 / 15m 全色 / 100m 热红外(重采样30m)',
+        res_tier: 'medium',
+        bands_revisit: 'OLI 9 波段 + TIRS 2 热红外波段；双星联合重访 8 天',
+        file_format: 'COG GeoTIFF (Collection 2 按波段分文件)',
+        metadata_spec: 'MTL.json / MTL.txt + STAC JSON (定标系数、太阳高度角、行列号)',
+        has_semantic_label: false,
+        label_qa_spec: '无语义标注；自带 QA_PIXEL 位掩膜 (云/云影/雪/水体/卷云)',
+        volume_coverage: 'Landsat 系列 1972 年延续至今全球 PB 级归档，单景约 1GB',
+        access_tier: 'free_open',
+        access_threshold_detail: '完全免费开源；USGS EarthExplorer 免费注册，AWS Earth Search / Planetary Computer 免登录直接读取 COG。',
+        portals: [
+          { label: 'USGS EarthExplorer', url: 'https://earthexplorer.usgs.gov/' },
+          { label: 'Planetary Computer', url: 'https://planetarycomputer.microsoft.com/dataset/landsat-c2-l2' }
+        ],
+        sample_tile_zoom: 11,
+        stac_config: { provider: 'earth_search', collection: 'landsat-c2-l2' },
+        code_snippet: `# 使用 Earth Search STAC 免登录检索 Landsat Collection 2 Level-2
+import pystac_client
+
+catalog = pystac_client.Client.open("https://earth-search.aws.element84.com/v1")
+search = catalog.search(
+    collections=["landsat-c2-l2"],
+    bbox=[116.2, 39.8, 116.5, 40.0],
+    datetime="2025-04-01/2025-06-01",
+    query={"eo:cloud_cover": {"lt": 15}},
+    max_items=5
+)
+for it in search.items():
+    print(it.id, it.properties["datetime"], it.properties["eo:cloud_cover"])`
+      },
+      {
+        id: 'modis_viirs',
+        name: 'MODIS / VIIRS',
+        provider: 'NASA / NOAA',
+        category: 'intl_open',
+        modality: '热红外与气象',
+        spatial_res: '250m – 1km',
+        res_tier: 'coarse',
+        bands_revisit: '每日宽幅光学与热红外 (MODIS 36 波段等)；每日 1–2 次全球覆盖',
+        file_format: 'HDF-EOS / HDF5 / NetCDF-4',
+        metadata_spec: '文件内嵌科学属性头 (经纬度网格、时间、质量标志)',
+        has_semantic_label: false,
+        label_qa_spec: '无通用目标标注；自带 L2/L3 科学反演产品 (NDVI、地表温度 LST、火点、逐年土地覆盖)',
+        volume_coverage: '2000 年至今每日全球 PB 级连续归档',
+        access_tier: 'free_reg',
+        access_threshold_detail: '完全免费；注册 NASA Earthdata 账号即可批量下载，NASA Worldview 支持免登录快速出图与浏览。',
+        portals: [
+          { label: 'NASA Earthdata Search', url: 'https://search.earthdata.nasa.gov/' },
+          { label: 'NASA Worldview 快视', url: 'https://worldview.earthdata.nasa.gov/' }
+        ],
+        sample_tile_zoom: 8,
+        stac_config: { provider: 'planetary_computer', collection: 'modis-09A1-061' },
+        code_snippet: `# 使用 earthaccess 检索下载 NASA MODIS 每日地表温度 (MOD11A1)
+import earthaccess
+
+earthaccess.login() # 需免费注册 NASA Earthdata 账号
+results = earthaccess.search_data(
+    short_name="MOD11A1",
+    bounding_box=(115.0, 39.0, 117.5, 41.0),
+    temporal=("2025-05-01", "2025-05-07"),
+)
+earthaccess.download(results, "./modis_data")`
+      },
+      {
+        id: 'sentinel_3_5p',
+        name: 'Sentinel-3 / Sentinel-5P',
+        provider: 'ESA Copernicus',
+        category: 'intl_open',
+        modality: '热红外与气象',
+        spatial_res: '300m – 7km',
+        res_tier: 'coarse',
+        bands_revisit: '海洋/陆地水色与地表温度 (S3) + 大气痕量气体监测 (S5P)；近每日全球',
+        file_format: '.SEN3 / NetCDF-4',
+        metadata_spec: 'NetCDF 全局属性与定标查找表',
+        has_semantic_label: false,
+        label_qa_spec: '自带大气成分 (NO2 / CH4 / 气溶胶) 与海表/陆表定量物理产品',
+        volume_coverage: '2016 年至今全球高频归档',
+        access_tier: 'free_open',
+        access_threshold_detail: '完全免费；Copernicus Data Space 注册即可直接下载，适合大尺度气候、碳排放与海洋监测。',
+        portals: [
+          { label: 'Copernicus Browser', url: 'https://browser.dataspace.copernicus.eu/' },
+          { label: 'Sentinel-5P 专题页', url: 'https://dataspace.copernicus.eu/explore-data/data-collections/sentinel-data/sentinel-5p' }
+        ],
+        sample_tile_zoom: 8,
+        stac_config: null,
+        code_snippet: `# 使用 xarray 读取 Sentinel-5P NetCDF-4 (NO2 / CH4 柱浓度)
+import xarray as xr
+
+ds = xr.open_dataset("S5P_OFFL_L2__NO2____20250501.nc", group="PRODUCT")
+no2 = ds["nitrogendioxide_tropospheric_column"]
+print("Shape:", no2.shape, "Units:", no2.attrs.get("units"))`
+      },
+
+      // ==================== B. 国外商业星座 (5条) ====================
+      {
+        id: 'planet_labs',
+        name: 'Planet Labs (PlanetScope / SkySat / Tanager)',
+        provider: 'Planet Labs',
+        category: 'intl_commercial',
+        modality: '亚米级光学',
+        spatial_res: 'PlanetScope 3m / SkySat 0.5m / Tanager 30m',
+        res_tier: 'high',
+        bands_revisit: 'PlanetScope 8 波段近每日全球；SkySat 0.5m 任务高分；Tanager 424 波段高光谱',
+        file_format: 'GeoTIFF / COG (Analytic & Visual)',
+        metadata_spec: 'JSON + XML 辐射系数 + RPC 有理多项式系数',
+        has_semantic_label: false,
+        label_qa_spec: '无通用语义标注；自带 UDM2 (8 通道云/雪/影/雾可用数据掩膜)',
+        volume_coverage: '全球陆地近每日全覆盖，日新增数亿 km² 级',
+        access_tier: 'edu_apply',
+        access_threshold_detail: '商业付费；高校师生可用学校邮箱申请 Education & Research (E&R) 计划免费月度额度（需提供学生/教职证明，审核一般数天至两周，限非商业科研）；灾害期 Open Data 免费。',
+        portals: [
+          { label: 'Planet Explorer', url: 'https://www.planet.com/explorer/' },
+          { label: '高校免费 E&R 申请', url: 'https://www.planet.com/markets/education-and-research/' },
+          { label: '灾害开放数据', url: 'https://www.planet.com/disasterdata/' }
+        ],
+        sample_tile_zoom: 15,
+        stac_config: null,
+        code_snippet: `# Planet Data API v1 快速检索 PlanetScope (需申请 E&R 免费 API Key)
+import requests, os
+
+API_KEY = os.environ.get("PL_API_KEY")
+req = {
+    "item_types": ["PSScene"],
+    "filter": {"type": "RangeFilter", "field_name": "cloud_cover", "config": {"lte": 0.1}}
+}
+r = requests.post("https://api.planet.com/data/v1/quick-search", auth=(API_KEY, ""), json=req)
+print("Matched scenes:", len(r.json().get("features", [])))`
+      },
+      {
+        id: 'maxar_wv',
+        name: 'Maxar (Vantor) WorldView / Legion',
+        provider: 'Maxar',
+        category: 'intl_commercial',
+        modality: '亚米级光学',
+        spatial_res: '0.3m 亚米级全色 / 1.24m 多光谱',
+        res_tier: 'submeter',
+        bands_revisit: '亚米级全色+多光谱 (WorldView-3 含 8 波段 SWIR 短波红外)；热点高频重访',
+        file_format: 'GeoTIFF / NITF',
+        metadata_spec: '.IMD / .RPB (RPC 几何参数) / STAC JSON',
+        has_semantic_label: false,
+        label_qa_spec: '无通用语义标注；部分含云掩膜',
+        volume_coverage: '全球热点城市及重大灾害高分历史归档',
+        access_tier: 'commercial_open_sample',
+        access_threshold_detail: '商业按面积计费门槛较高；但 Maxar Open Data Program 免费开放全球重大灾害前后 0.3m 真实 COG 影像（无需审批，直接通过公开 STAC 拉取）。',
+        portals: [
+          { label: 'Maxar Open Data (免费)', url: 'https://www.maxar.com/open-data' },
+          { label: 'Maxar Discover 检索', url: 'https://discover.maxar.com/' }
+        ],
+        sample_tile_zoom: 17,
+        stac_config: null,
+        code_snippet: `# 免审批浏览 Maxar Open Data Program 公开 STAC 目录 (0.3m 灾害前后真实影像)
+import pystac_client
+
+catalog = pystac_client.Client.open(
+    "https://maxar-opendata.s3.amazonaws.com/events/catalog.json"
+)
+for col in list(catalog.get_collections())[:5]:
+    print(col.id, "->", col.title)`
+      },
+      {
+        id: 'airbus_pneo',
+        name: 'Airbus Pléiades Neo',
+        provider: 'Airbus Defence and Space',
+        category: 'intl_commercial',
+        modality: '亚米级光学',
+        spatial_res: '0.3m 原生亚米级全色 / 1.2m 多光谱',
+        res_tier: 'submeter',
+        bands_revisit: '6 波段原生亚米级光学 (含深蓝、红边)；敏捷多轨成像',
+        file_format: 'GeoTIFF / DIMAP / JPEG2000',
+        metadata_spec: 'DIMAP XML + RPC',
+        has_semantic_label: false,
+        label_qa_spec: '无通用语义标注；含云/雪掩膜',
+        volume_coverage: '全球商业任务与高频热点归档',
+        access_tier: 'commercial_open_sample',
+        access_threshold_detail: '商业付费；官网 Sample Imagery 页面提供多地 0.3m 官方样例图免费下载，非常适合算法分辨率基准测试。',
+        portals: [
+          { label: 'Airbus 官方样例图 (免费)', url: 'https://intelligence.airbus.com/imagery/sample-imagery/' },
+          { label: 'OneAtlas 检索门户', url: 'https://oneatlas.airbus.com/' }
+        ],
+        sample_tile_zoom: 17,
+        stac_config: null,
+        code_snippet: `# Airbus 官方样例读取与全色锐化提示
+# 1. 访问 Sample Imagery 下载 0.3m Pléiades Neo 样例 GeoTIFF / DIMAP
+# 2. 使用 GDAL 读取 16-bit 波段并检查内置 RPC 几何模型：
+#    gdalinfo IMG_PNEO3_PMS_001.tif`
+      },
+      {
+        id: 'umbra_sar',
+        name: 'Umbra Space (商业超高分 SAR)',
+        provider: 'Umbra',
+        category: 'intl_commercial',
+        modality: 'SAR雷达',
+        spatial_res: '0.25m – 0.5m (聚束模式)',
+        res_tier: 'submeter',
+        bands_revisit: 'X 波段聚束 SAR；全天候穿云，最高 0.25m 商业级雷达分辨率',
+        file_format: 'GeoTIFF (GEC) / SICD / CPHD',
+        metadata_spec: 'STAC JSON + SICD XML',
+        has_semantic_label: false,
+        label_qa_spec: '无语义标注 (专注高保真商业 SAR 强度与复数相位数据)',
+        volume_coverage: '商业高分归档；AWS 开放集已含数千景真实样本',
+        access_tier: 'commercial_open_sample',
+        access_threshold_detail: '商业付费；Umbra Open Data（AWS S3）免注册免费开放大量 0.25m–1m 商业 SAR 真实样本（CC-BY 4.0，高分 SAR 科研测试首选）。',
+        portals: [
+          { label: 'Umbra Open Data 官网', url: 'https://umbra.space/open-data/' },
+          { label: 'AWS Open Data 镜像', url: 'https://registry.opendata.aws/umbra-open-data/' }
+        ],
+        sample_tile_zoom: 17,
+        stac_config: null,
+        code_snippet: `# 免账号使用 AWS CLI 浏览下载 Umbra Open Data (0.25m X波段 SAR)
+aws s3 ls s3://umbra-open-data-catalog/sar-data/tasks/ --no-sign-request
+
+# 下载单景 GEC GeoTIFF 进行 SAR 目标检测测试
+aws s3 cp s3://umbra-open-data-catalog/sar-data/tasks/.../GEC.tif ./ --no-sign-request`
+      },
+      {
+        id: 'capella_iceye',
+        name: 'Capella Space / ICEYE',
+        provider: 'Capella / ICEYE',
+        category: 'intl_commercial',
+        modality: 'SAR雷达',
+        spatial_res: '0.3m – 0.5m',
+        res_tier: 'submeter',
+        bands_revisit: 'X 波段商业高频 SAR；支持高频重访与应急灾害成像',
+        file_format: 'GeoTIFF (GEO/GEC) / SLC / SICD',
+        metadata_spec: 'STAC JSON + 传感器轨道 XML',
+        has_semantic_label: false,
+        label_qa_spec: '无语义标注',
+        volume_coverage: 'Capella 归档超数万景，支持高频重访',
+        access_tier: 'commercial_open_sample',
+        access_threshold_detail: '商业付费；Capella Open Data 与 ICEYE 官方样例页提供免费灾害与典型地物 SAR 样本，可直接下载用于科研验证。',
+        portals: [
+          { label: 'Capella Open Data', url: 'https://www.capellaspace.com/community/open-data/' },
+          { label: 'ICEYE 官方数据集', url: 'https://www.iceye.com/downloads/datasets' }
+        ],
+        sample_tile_zoom: 17,
+        stac_config: null,
+        code_snippet: `# 读取 Capella / ICEYE GeoTIFF SAR 强度图并转为 dB 对数显示
+import rasterio, numpy as np
+
+with rasterio.open("CAPELLA_GEC.tif") as src:
+    amp = src.read(1).astype(np.float32)
+    db = 20 * np.log10(np.clip(amp, 1e-6, None))
+    print("dB range:", np.nanpercentile(db, [2, 98]))`
+      },
+
+      // ==================== C. 国内主流卫星 (6条) ====================
+      {
+        id: 'gf_series',
+        name: '高分系列 (GF-1 至 GF-7)',
+        provider: '中国资源卫星应用中心 (CRESDA)',
+        category: 'cn_domestic',
+        modality: '亚米级光学',
+        spatial_res: 'GF-2 0.81m / GF-1&6 2m–16m / GF-3 1m SAR / GF-5 30m 高光谱 / GF-7 亚米立体',
+        res_tier: 'submeter',
+        bands_revisit: '体系最全：覆盖光学多光谱、亚米级、C波段全极化 SAR (GF-3)、50m 静止 (GF-4) 与 330 波段高光谱 (GF-5)',
+        file_format: '*.tar.gz 压缩包 (解压为 GeoTIFF + JPG 快视图)',
+        metadata_spec: '*.xml (辐射定标/太阳角) + *.rpb (RPC 正射校正参数)',
+        has_semantic_label: false,
+        label_qa_spec: '无语义标注；XML 记录整景云量百分比，通常需自行做云检测与 RPC 正射',
+        volume_coverage: '覆盖全国及全球重点区，国家级 PB 级归档',
+        access_tier: 'edu_apply',
+        access_threshold_detail: '高校/科研单位实名认证后免费申请；GF-1/6 16m 门槛较低，GF-2 等亚米级及 GF-3 SAR 通常需填写课题依托说明或提供单位证明审批。',
+        portals: [
+          { label: 'CRESDA 陆地观测平台', url: 'https://data.cresda.cn/' },
+          { label: '国家对地观测中心 (NODA)', url: 'https://www.cnsageo.com/' }
+        ],
+        sample_tile_zoom: 17,
+        stac_config: null,
+        code_snippet: `# 国产高分 (*.tar.gz) 解压后使用 GDAL 进行 RPC 正射校正
+tar -zxvf GF2_PMS1_E116.4_N39.9_20250501_L1A.tar.gz
+
+gdalwarp -rpc -to "RPC_DEM=srtm_dem.tif" \\
+  -t_srs EPSG:4326 -r cubic \\
+  GF2_PMS1_MSS1.tiff GF2_PMS1_MSS1_ortho.tif`
+      },
+      {
+        id: 'zy_hj_series',
+        name: '资源系列 (ZY-1 02D/E, ZY-3) & 环境减灾 (HJ-2A/B)',
+        provider: 'CRESDA / 自然资源部',
+        category: 'cn_domestic',
+        modality: '高光谱',
+        spatial_res: 'ZY-3 2.1m / HJ-2 16m / ZY-1 30m (166 波段高光谱)',
+        res_tier: 'medium',
+        bands_revisit: 'ZY-1 02D/E 166 波段高光谱；ZY-3 三线阵立体测绘；HJ-2 16m 光学+红外',
+        file_format: '*.tar.gz (GeoTIFF + 快视图)',
+        metadata_spec: '*.xml + *.rpb (RPC 几何参数)',
+        has_semantic_label: false,
+        label_qa_spec: '无语义标注',
+        volume_coverage: '全国及全球长期连续归档',
+        access_tier: 'edu_apply',
+        access_threshold_detail: '与高分系列同平台，高校/科研院所实名注册并按科研项目免费申请，审批通过后在线下载。',
+        portals: [
+          { label: 'CRESDA 陆地观测平台', url: 'https://data.cresda.cn/' },
+          { label: '自然资源部卫星云平台', url: 'https://sasclouds.com/' }
+        ],
+        sample_tile_zoom: 11,
+        stac_config: null,
+        code_snippet: `# 读取资源一号 02D/E (166 波段高光谱) 并提取像元光谱曲线
+import rasterio
+
+with rasterio.open("ZY1E_AHSI_VNIR_SWIR.tif") as src:
+    cube = src.read()  # (166, H, W)
+    print("Bands:", cube.shape[0], "CRS:", src.crs)`
+      },
+      {
+        id: 'fy_series',
+        name: '风云系列 (FY-3 极轨 / FY-4 静止)',
+        provider: '国家卫星气象中心 (NSMC)',
+        category: 'cn_domestic',
+        modality: '热红外与气象',
+        spatial_res: '250m – 4km',
+        res_tier: 'coarse',
+        bands_revisit: '气象与地表多光谱；FY-4 静止星支持全圆盘 15 分钟、中国区最快 1 分钟级刷新',
+        file_format: 'HDF5 / NetCDF-4',
+        metadata_spec: 'HDF 内部层次属性 (定标表、经纬度查找表)',
+        has_semantic_label: false,
+        label_qa_spec: '无通用目标标注；自带丰富 L2 定量标签产品 (云检测 CLM、云分类、地表温度、火点、雪盖)',
+        volume_coverage: '十余年连续高频归档 (PB 级)',
+        access_tier: 'free_reg',
+        access_threshold_detail: '国产官方源中门槛最低之一！个人或科研人员在风云卫星遥感数据服务网实名注册后即可免费检索下载。',
+        portals: [
+          { label: '风云卫星数据服务网', url: 'https://satellite.nsmc.org.cn/' }
+        ],
+        sample_tile_zoom: 8,
+        stac_config: null,
+        code_snippet: `# 使用 h5py 读取风云四号 (FY-4A/B) L2 云检测产品 (CLM)
+import h5py
+
+with h5py.File("FY4B-_AGRI--_N_DISK_L2-_CLM-_MULT_NOM.NC", "r") as f:
+    print("Keys:", list(f.keys()))
+    clm = f["CLM"][:] # 0:云, 1:可能云, 2:可能晴空, 3:晴空
+    print("CLM shape:", clm.shape)`
+      },
+      {
+        id: 'hy_series',
+        name: '海洋系列 (HY-1 / HY-2 / HY-3)',
+        provider: '国家卫星海洋应用中心 (NSOAS)',
+        category: 'cn_domestic',
+        modality: '热红外与气象',
+        spatial_res: '50m – 1km (水色/微波/海洋SAR)',
+        res_tier: 'coarse',
+        bands_revisit: '海洋水色 (COCTS/CZI)、微波散射计/高度计、海洋 SAR 持续监测',
+        file_format: 'HDF5 / NetCDF',
+        metadata_spec: 'HDF 属性元数据',
+        has_semantic_label: false,
+        label_qa_spec: '自带叶绿素浓度、海面风场、有效波高等海洋定量反演产品',
+        volume_coverage: '持续全球与近海海洋监测归档',
+        access_tier: 'edu_apply',
+        access_threshold_detail: '公益科研免费开放，需通过高校或科研机构在国家卫星海洋应用中心官网实名注册与审核。',
+        portals: [
+          { label: '国家卫星海洋应用中心', url: 'https://osdds.nsoas.org.cn/' }
+        ],
+        sample_tile_zoom: 8,
+        stac_config: null,
+        code_snippet: `# 使用 xarray / h5py 读取海洋一号/二号 HDF5 定量产品
+import h5py
+
+with h5py.File("H1C_OPER_OCT_L2A.h5", "r") as f:
+    print("Groups:", list(f.keys()))`
+      },
+      {
+        id: 'jilin_1',
+        name: '吉林一号 (Jilin-1)',
+        provider: '长光卫星',
+        category: 'cn_domestic',
+        modality: '视频与夜光',
+        spatial_res: '0.5m–0.75m 亚米光学 / 0.92m 视频与彩色夜光',
+        res_tier: 'submeter',
+        bands_revisit: '亚米级光学、26 谱段宽幅、0.92m 凝视彩色视频、0.92m 彩色夜光',
+        file_format: 'L1–L5 GeoTIFF / 视频 MP4',
+        metadata_spec: '*.xml + *.rpc / *.rpb',
+        has_semantic_label: false,
+        label_qa_spec: '无默认语义标注；提供全国/全球无云“一张图”镶嵌底图',
+        volume_coverage: '在轨超百颗，日新增数百万 km²，全国一张图高频更新',
+        access_tier: 'commercial_open_sample',
+        access_threshold_detail: '商业按景/面积收费；吉林一号网/共生地球免费注册即可在线浏览，提供少量试用样图与公开遥感 AI 竞赛数据。',
+        portals: [
+          { label: '吉林一号网 (jl1mall)', url: 'https://www.jl1mall.com/' },
+          { label: '共生地球 / 星图地球', url: 'https://www.geovisearth.com/' }
+        ],
+        sample_tile_zoom: 17,
+        stac_config: null,
+        code_snippet: `# 吉林一号全国一张图 WMTS/XYZ 瓦片与竞赛样图使用说明
+# 1. 注册吉林一号网获取免费开发者试用 Token，可直接接入 QGIS / Leaflet
+# 2. 科研评测可关注长光卫星开放的遥感目标检测/变化检测竞赛样本集`
+      },
+      {
+        id: 'piesat_siwei_zhuhai',
+        name: '女娲/宏图一号 SAR & 四维高景 / 珠海一号',
+        provider: '航天宏图 / 中国四维 / 欧比特',
+        category: 'cn_domestic',
+        modality: 'SAR雷达',
+        spatial_res: '0.5m 超高分光学 / 亚米–米级分布式 InSAR / 10m 高光谱',
+        res_tier: 'submeter',
+        bands_revisit: '分布式 InSAR 雷达编队、0.5m 超高分光学、32 波段高光谱视频星',
+        file_format: 'GeoTIFF / SLC',
+        metadata_spec: 'XML + RPC',
+        has_semantic_label: false,
+        label_qa_spec: '无默认语义标注 (商业云平台提供 AI 解译增值服务)',
+        volume_coverage: '商业星座持续扩充，支持高精度形变监测与高光谱应用',
+        access_tier: 'commercial_open_sample',
+        access_threshold_detail: '商业付费；通过航天宏图 PIE-Engine 云平台可免费注册，直接在线编程调用部分国产与开源样例数据。',
+        portals: [
+          { label: 'PIE-Engine 云平台', url: 'https://engine.piesat.cn/' },
+          { label: '中国四维官网', url: 'https://www.chinasiwei.com/' }
+        ],
+        sample_tile_zoom: 16,
+        stac_config: null,
+        code_snippet: `// 航天宏图 PIE-Engine 国内直连在线调用示例 (JavaScript)
+var roi = pie.Geometry.Point([116.39, 39.91]).buffer(5000);
+var col = pie.ImageCollection("S2/L2A") // 亦可切换平台内置国产样例集
+  .filterBounds(roi)
+  .filterDate("2025-01-01", "2025-06-01");
+Map.addLayer(col.median(), {bands: ["B4","B3","B2"], min: 0, max: 3000}, "RGB");`
+      },
+
+      // ==================== D. AI 带标注基准集与统一检索枢纽 (6条) ====================
+      {
+        id: 'bigearthnet_v2',
+        name: 'BigEarthNet v2.0 (reBEN)',
+        provider: 'TU Berlin',
+        category: 'ml_ready_hubs',
+        modality: '多模态与枢纽',
+        spatial_res: '10m – 20m (S1 + S2 配对)',
+        res_tier: 'medium',
+        bands_revisit: 'Sentinel-1 (SAR) + Sentinel-2 (12 波段光学) 严格配准多模态切片',
+        file_format: 'GeoTIFF 切片 + metadata.parquet',
+        metadata_spec: 'Parquet 完整时空、云量与官方划分元数据',
+        has_semantic_label: true,
+        label_qa_spec: '【有语义标注】19 类多标签分类 + 像素级土地覆盖参考图 (源自 CORINE)',
+        volume_coverage: '约 54.9 万对多模态切片 (S2 ~59GiB, S1 ~51GiB)',
+        access_tier: 'free_open',
+        access_threshold_detail: '完全免费开源，学术与科研可直接批量下载，亦支持 TorchGeo 一行代码加载。',
+        portals: [
+          { label: 'BigEarthNet 官网', url: 'https://bigearth.net/' },
+          { label: 'TU Berlin 官方归档', url: 'https://depositonce.tu-berlin.de/' }
+        ],
+        sample_tile_zoom: 13,
+        stac_config: null,
+        code_snippet: `# 使用 TorchGeo 加载 BigEarthNet v2 多模态数据集
+from torchgeo.datasets import BigEarthNet
+
+ds = BigEarthNet(root="./data/reben", split="train", bands="all", num_classes=19)
+sample = ds[0]
+print("Tensor:", sample["image"].shape, "Multi-label:", sample["label"])`
+      },
+      {
+        id: 'dynamic_world',
+        name: 'Dynamic World',
+        provider: 'Google / WRI',
+        category: 'ml_ready_hubs',
+        modality: '光学多光谱',
+        spatial_res: '10m (基于 Sentinel-2)',
+        res_tier: 'medium',
+        bands_revisit: '近实时全球土地覆盖概率流，随 Sentinel-2 过境持续更新',
+        file_format: 'GeoTIFF / GEE Asset',
+        metadata_spec: '逐景时间戳与源 Sentinel-2 影像 ID',
+        has_semantic_label: true,
+        label_qa_spec: '【有语义标注】9 类逐像素土地覆盖概率掩膜 (水体/林地/草地/农田/建筑等连续更新)',
+        volume_coverage: '全球连续更新 (T/P 级，支持按区域与时间按需切片)',
+        access_tier: 'free_reg',
+        access_threshold_detail: '完全免费；通过 Google Earth Engine (GEE) 或 Google Cloud 按 ROI 裁剪导出，免去本地存储 PB 级全量数据。',
+        portals: [
+          { label: 'Dynamic World 官网', url: 'https://dynamicworld.app/' },
+          { label: 'GEE 数据集文档', url: 'https://developers.google.com/earth-engine/datasets/catalog/GOOGLE_DYNAMICWORLD_V1' }
+        ],
+        sample_tile_zoom: 13,
+        stac_config: null,
+        code_snippet: `// Google Earth Engine 一键导出 10m Dynamic World 土地覆盖分类图
+var dw = ee.ImageCollection("GOOGLE/DYNAMICWORLD/V1")
+  .filterDate("2025-01-01", "2025-06-01")
+  .filterBounds(roi);
+var modeLabel = dw.select("label").mode();
+Map.addLayer(modeLabel, {min: 0, max: 8}, "Dynamic World");`
+      },
+      {
+        id: 'fmow',
+        name: 'fMoW (Functional Map of the World)',
+        provider: 'IARPA / Stanford',
+        category: 'ml_ready_hubs',
+        modality: '亚米级光学',
+        spatial_res: '0.3m – 2m (WorldView-2/3)',
+        res_tier: 'submeter',
+        bands_revisit: '高分商业光学多时相时间序列基准集',
+        file_format: 'JPEG (RGB) + GeoTIFF (8 波段) + JSON',
+        metadata_spec: '详尽 JSON (时间戳、传感器角、GSD、UTM 坐标)',
+        has_semantic_label: true,
+        label_qa_spec: '【有语义标注】63 类地物功能分类 + 边界框 (BBox) + 多时相序列',
+        volume_coverage: '超 100 万张多时相影像',
+        access_tier: 'free_open',
+        access_threshold_detail: '完全免费开源科研下载，AWS S3 公共桶可直接拉取 (fMoW-rgb 与 fMoW-full)。',
+        portals: [
+          { label: 'GitHub 官方仓库', url: 'https://github.com/fMoW/dataset' },
+          { label: 'AWS Open Data 镜像', url: 'https://registry.opendata.aws/fmow/' }
+        ],
+        sample_tile_zoom: 17,
+        stac_config: null,
+        code_snippet: `# 使用 AWS CLI 免账号拉取 fMoW 开源数据集
+aws s3 ls s3://spacenet-dataset/Hosted-Datasets/fmow/ --no-sign-request`
+      },
+      {
+        id: 'fair1m_dota',
+        name: 'FAIR1M / DOTA-v2.0',
+        provider: '中科院空天院 / 武汉大学',
+        category: 'ml_ready_hubs',
+        modality: '亚米级光学',
+        spatial_res: '0.3m – 0.8m (高分 GF + Google Earth)',
+        res_tier: 'submeter',
+        bands_revisit: '高分光学精细化旋转目标检测核心基准集',
+        file_format: 'PNG / TIFF + XML / TXT',
+        metadata_spec: '图像尺寸与四点旋转框 (OBB) 坐标元文件',
+        has_semantic_label: true,
+        label_qa_spec: '【有语义标注】旋转框 (OBB) 精细目标检测 (FAIR1M 含 37 类超 100 万实例；DOTA-v2 含 18 类)',
+        volume_coverage: '数十万至百万级精细目标实例',
+        access_tier: 'free_reg',
+        access_threshold_detail: '学术科研免费；需在官方挑战赛/数据集主页注册提交申请获取下载链接，国内访问友好。',
+        portals: [
+          { label: 'FAIR1M 高分挑战赛', url: 'https://www.gaofen-challenge.com/' },
+          { label: 'DOTA-v2.0 (武大 Captain)', url: 'https://captain-whu.github.io/DOTA/' }
+        ],
+        sample_tile_zoom: 17,
+        stac_config: null,
+        code_snippet: `# 解析 DOTA / FAIR1M 旋转框 (OBB) 标注格式
+with open("P0001.txt", "r") as f:
+    for line in f:
+        p = line.strip().split()
+        if len(p) >= 9:
+            poly, cls_name = list(map(float, p[:8])), p[8]
+            print(cls_name, poly)`
+      },
+      {
+        id: 'planetary_stac',
+        name: 'Microsoft Planetary Computer & STAC Index',
+        provider: 'Microsoft / STAC 社区',
+        category: 'ml_ready_hubs',
+        modality: '多模态与枢纽',
+        spatial_res: '0.3m – 1km (聚合多源)',
+        res_tier: 'medium',
+        bands_revisit: '统一云端 STAC 检索枢纽 (聚合 Sentinel / Landsat / MODIS / NAIP / DEM / WorldCover)',
+        file_format: '云原生 COG GeoTIFF + STAC JSON',
+        metadata_spec: '标准化 STAC Item JSON',
+        has_semantic_label: true,
+        label_qa_spec: '聚合原始卫星影像及 ESA WorldCover 等全球土地覆盖标注产品',
+        volume_coverage: 'PB 级云端按需局部裁剪，免下整景压缩包',
+        access_tier: 'free_open',
+        access_threshold_detail: '完全免费免审批！Python pystac-client 按经纬度、时间、云量秒级按需自取，课题组“按需检索”最高效入口。',
+        portals: [
+          { label: 'Planetary Computer Explorer', url: 'https://planetarycomputer.microsoft.com/explore' },
+          { label: 'STAC Index 全球目录', url: 'https://stacindex.org/' },
+          { label: 'AWS Earth Search', url: 'https://element84.com/earth-search/' }
+        ],
+        sample_tile_zoom: 13,
+        stac_config: { provider: 'planetary_computer', collection: 'sentinel-2-l2a' },
+        code_snippet: `# 一套代码通吃 Sentinel / Landsat / WorldCover 的 STAC 统一检索范式
+import pystac_client, planetary_computer
+
+catalog = pystac_client.Client.open(
+    "https://planetarycomputer.microsoft.com/api/stac/v1",
+    modifier=planetary_computer.sign_inplace
+)
+print("Collections:", [c.id for c in list(catalog.get_collections())[:8]])`
+      },
+      {
+        id: 'gee_pie_engine',
+        name: 'Google Earth Engine (GEE) & PIE-Engine',
+        provider: 'Google / 航天宏图',
+        category: 'ml_ready_hubs',
+        modality: '多模态与枢纽',
+        spatial_res: '0.5m – 1km (在线云计算)',
+        res_tier: 'medium',
+        bands_revisit: '国内外两大在线遥感云计算与数据汇聚平台',
+        file_format: '云端 ImageCollection，支持导出 GeoTIFF / TFRecord',
+        metadata_spec: '内置完整资产元数据字典',
+        has_semantic_label: true,
+        label_qa_spec: '内置数百套原始卫星与土地覆盖 / 气象 / 夜光专题标注集',
+        volume_coverage: 'PB 级在线计算与按需区域导出',
+        access_tier: 'free_reg',
+        access_threshold_detail: 'GEE 非商业学术免费注册（需外网环境）；PIE-Engine 国内直连免费注册，内置国产高分/风云等样例，两者互补使用体验极佳。',
+        portals: [
+          { label: 'Google Earth Engine', url: 'https://earthengine.google.com/' },
+          { label: 'PIE-Engine (国内直连)', url: 'https://engine.piesat.cn/' }
+        ],
+        sample_tile_zoom: 13,
+        stac_config: null,
+        code_snippet: `# Python 端调用 Google Earth Engine 导出配准好的多模态样本块
+import ee
+ee.Initialize()
+s2 = ee.ImageCollection("COPERNICUS/S2_SR_HARMONIZED").filterDate("2025-05-01", "2025-06-01")
+print("Count:", s2.size().getInfo())`
+      }
+    ];
+
+    // Pre-embedded custom images (populated automatically when exported as standalone HTML)
+    const EMBEDDED_CUSTOM_IMAGES = {};
+  </script>
+
+  <script>
+    // -------------------------------------------------------------------------
+    // 2. CONSTANTS, TEST AOIs & STATE
+    // -------------------------------------------------------------------------
+    const STORAGE_DATA_KEY = 'rs_catalog_v2_data';
+    const STORAGE_IMG_KEY = 'rs_catalog_v2_images';
+
+    const TEST_AOIS = [
+      { id: 'shanghai', label: '上海外高桥/陆家嘴', lat: 31.2397, lon: 121.4998 },
+      { id: 'beijing', label: '北京奥运村城区', lat: 39.9929, lon: 116.3965 },
+      { id: 'yellow_river', label: '黄河三角洲/农田', lat: 37.7580, lon: 119.1520 },
+      { id: 'sf_bay', label: '旧金山金门/湾区', lat: 37.8199, lon: -122.4783 }
+    ];
+
+    const CATEGORY_META = {
+      all: { label: '全部板块', badgeClass: 'bg-slate-100 text-slate-700' },
+      intl_open: { label: '国外公益开源', badgeClass: 'bg-blue-50 text-blue-700 border border-blue-200' },
+      intl_commercial: { label: '国外商业星座', badgeClass: 'bg-indigo-50 text-indigo-700 border border-indigo-200' },
+      cn_domestic: { label: '国内主流卫星', badgeClass: 'bg-teal-50 text-teal-700 border border-teal-200' },
+      ml_ready_hubs: { label: 'AI 基准与枢纽', badgeClass: 'bg-amber-50 text-amber-700 border border-amber-200' }
+    };
+
+    const ACCESS_META = {
+      free_open: { label: '完全免费免审批', cls: 'bg-emerald-50 text-emerald-700 border border-emerald-200' },
+      free_reg: { label: '免费注册可下', cls: 'bg-teal-50 text-teal-700 border border-teal-200' },
+      edu_apply: { label: '高校/科研免费申请', cls: 'bg-sky-50 text-sky-700 border border-sky-200' },
+      commercial_open_sample: { label: '商业·含免费样本', cls: 'bg-amber-50 text-amber-700 border border-amber-200' }
+    };
+
+    const PRESETS = [
+      { id: 'all', label: '全部 (22)' },
+      { id: 'free_open', label: '免审批免费直下' },
+      { id: 'edu_apply', label: '高校可免费申请' },
+      { id: 'submeter', label: '亚米级 (≤1m)' },
+      { id: 'sar', label: '穿云 SAR 雷达' },
+      { id: 'cn', label: '国产卫星源' },
+      { id: 'semantic', label: '带语义 Label' },
+      { id: 'stac', label: '云端 STAC 按需切片' }
+    ];
+
+    let catalogData = loadCatalogData();
+    let customImages = loadCustomImages();
+
+    let state = {
+      viewMode: 'card',
+      category: 'all',
+      preset: 'all',
+      search: '',
+      modality: 'all',
+      res: 'all',
+      access: 'all',
+      label: 'all',
+      compareIds: [],
+      activeDetailId: null,
+      activeAoiId: 'shanghai',
+      activeDetailTab: 'overview',
+      activeStacPreview: null // { url, id, datetime, cloud }
+    };
+
+    function loadCatalogData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_DATA_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        }
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(EMBEDDED_CATALOG_DATA));
+    }
+
+    function loadCustomImages() {
+      const merged = Object.assign({}, EMBEDDED_CUSTOM_IMAGES);
+      try {
+        const raw = localStorage.getItem(STORAGE_IMG_KEY);
+        if (raw) Object.assign(merged, JSON.parse(raw));
+      } catch (e) {}
+      return merged;
+    }
+
+    function saveCatalogData() {
+      try { localStorage.setItem(STORAGE_DATA_KEY, JSON.stringify(catalogData)); } catch (e) {}
+    }
+
+    function saveCustomImages() {
+      try { localStorage.setItem(STORAGE_IMG_KEY, JSON.stringify(customImages)); } catch (e) {
+        showToast('图片较大，已绑定到当前会话，建议使用“打包导出单文件 HTML”永久保存');
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // 3. WEB MERCATOR TILE & REAL WGS84 MATH (ESRI WORLD IMAGERY)
+    // -------------------------------------------------------------------------
+    function latLonToTile(lat, lon, z) {
+      const n = Math.pow(2, z);
+      const x = Math.floor(((lon + 180) / 360) * n);
+      const latRad = (lat * Math.PI) / 180;
+      const y = Math.floor((1 - Math.log(Math.tan(latRad) + 1 / Math.cos(latRad)) / Math.PI) / 2 * n);
+      return { x, y };
+    }
+
+    function tileToLatLon(x, y, z) {
+      const n = Math.pow(2, z);
+      const lon = (x / n) * 360 - 180;
+      const latRad = Math.atan(Math.sinh(Math.PI * (1 - (2 * y) / n)));
+      const lat = (latRad * 180) / Math.PI;
+      return { lat, lon };
+    }
+
+    function esriTileUrl(z, y, x) {
+      return `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}`;
+    }
+
+    function approxGsdMeters(lat, z) {
+      return (156543.03392 * Math.cos((lat * Math.PI) / 180)) / Math.pow(2, z);
+    }
+
+    function getHonestSourceNotice(item, mode) {
+      if (mode === 'custom') return `已绑定本地真实样图 · ${item.name}`;
+      if (mode === 'stac') return `STAC 实时卫星快视图 · ${item.stac_config.collection}`;
+      const z = item.sample_tile_zoom || 13;
+      const isNonOpticalOrDomestic =
+        item.modality === 'SAR雷达' ||
+        item.modality === '高光谱' ||
+        item.modality === '视频与夜光' ||
+        item.category === 'cn_domestic';
+      if (isNonOpticalOrDomestic) {
+        return `光学底图对照参考 (z${z} · 非原生传感器像素，请点官网样图或拖入本地原图)`;
+      }
+      return `真实卫星多分辨率底图参考 (Esri World Imagery · z${z})`;
+    }
+
+    function buildTileMosaicHtml(item, aoi) {
+      if (customImages[item.id]) {
+        return `<img src="${customImages[item.id]}" alt="${item.name}" class="w-full h-full object-cover block" />`;
+      }
+      const z = item.sample_tile_zoom || 13;
+      const center = latLonToTile(aoi.lat, aoi.lon, z);
+      const coords = [
+        { x: center.x, y: center.y },
+        { x: center.x + 1, y: center.y },
+        { x: center.x, y: center.y + 1 },
+        { x: center.x + 1, y: center.y + 1 }
+      ];
+      return `<div class="tile-grid" data-tx="${center.x}" data-ty="${center.y}" data-tz="${z}">
+        ${coords.map(c => `
+          <img src="${esriTileUrl(z, c.y, c.x)}" loading="lazy" alt="Satellite Tile"
+               onerror="this.style.display='none'; this.parentElement.style.background='linear-gradient(135deg,#0f172a,#1e293b)';" />
+        `).join('')}
+      </div>`;
+    }
+
+    // -------------------------------------------------------------------------
+    // 4. FILTERING & RENDERING (CARD GALLERY + COMPACT TABLE)
+    // -------------------------------------------------------------------------
+    function getFilteredData() {
+      const q = state.search.trim().toLowerCase();
+      return catalogData.filter(item => {
+        if (state.category !== 'all' && item.category !== state.category) return false;
+        if (state.modality !== 'all' && item.modality !== state.modality) return false;
+        if (state.res !== 'all' && item.res_tier !== state.res) return false;
+        if (state.access !== 'all' && item.access_tier !== state.access) return false;
+        if (state.label === 'yes' && !item.has_semantic_label) return false;
+        if (state.label === 'no' && item.has_semantic_label) return false;
+
+        if (state.preset === 'free_open' && item.access_tier !== 'free_open') return false;
+        if (state.preset === 'edu_apply' && item.access_tier !== 'edu_apply') return false;
+        if (state.preset === 'submeter' && item.res_tier !== 'submeter') return false;
+        if (state.preset === 'sar' && item.modality !== 'SAR雷达' && !item.spatial_res.includes('SAR')) return false;
+        if (state.preset === 'cn' && item.category !== 'cn_domestic') return false;
+        if (state.preset === 'semantic' && !item.has_semantic_label) return false;
+        if (state.preset === 'stac' && !item.stac_config && !item.file_format.includes('STAC') && !item.metadata_spec.includes('STAC')) return false;
+
+        if (q) {
+          const hay = [
+            item.name, item.provider, item.modality, item.spatial_res,
+            item.bands_revisit, item.file_format, item.metadata_spec,
+            item.label_qa_spec, item.volume_coverage, item.access_threshold_detail
+          ].join(' ').toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderPresets() {
+      const bar = document.getElementById('preset-bar');
+      bar.innerHTML = PRESETS.map(p => {
+        const active = state.preset === p.id;
+        const label = p.id === 'all' ? `全部 (${catalogData.length})` : p.label;
+        return `<button onclick="selectPreset('${p.id}')" class="px-3 py-1 rounded-full text-xs font-medium transition border ${
+          active
+            ? 'bg-slate-900 text-white border-slate-900 shadow-sm'
+            : 'bg-white text-slate-600 border-slate-200 hover:border-blue-400 hover:text-blue-600'
+        }">${label}</button>`;
+      }).join('');
+    }
+
+    function renderCategoryTabs() {
+      const container = document.getElementById('category-tabs');
+      const keys = ['all', 'intl_open', 'intl_commercial', 'cn_domestic', 'ml_ready_hubs'];
+      container.innerHTML = keys.map(k => {
+        const active = state.category === k;
+        const count = k === 'all' ? catalogData.length : catalogData.filter(d => d.category === k).length;
+        return `<button onclick="selectCategory('${k}')" class="px-3 py-1.5 rounded-lg text-xs font-medium transition flex items-center gap-1.5 ${
+          active
+            ? 'bg-blue-600 text-white shadow-sm'
+            : 'bg-slate-100 text-slate-600 hover:bg-slate-200/70 hover:text-slate-900'
+        }">
+          <span>${CATEGORY_META[k].label}</span>
+          <span class="font-mono text-[10px] px-1.5 rounded-full ${active ? 'bg-blue-500 text-white' : 'bg-white text-slate-500'}">${count}</span>
+        </button>`;
+      }).join('');
+    }
+
+    function renderResults() {
+      const items = getFilteredData();
+      document.getElementById('result-count').textContent = items.length;
+      document.getElementById('total-count').textContent = catalogData.length;
+      document.getElementById('header-total-badge').textContent = catalogData.length;
+
+      const cardGrid = document.getElementById('card-grid');
+      const tableView = document.getElementById('table-view');
+      const emptyState = document.getElementById('empty-state');
+
+      if (items.length === 0) {
+        cardGrid.classList.add('hidden');
+        tableView.classList.add('hidden');
+        emptyState.classList.remove('hidden');
+        return;
+      }
+      emptyState.classList.add('hidden');
+
+      if (state.viewMode === 'card') {
+        cardGrid.classList.remove('hidden');
+        tableView.classList.add('hidden');
+        renderCards(items);
+      } else {
+        cardGrid.classList.add('hidden');
+        tableView.classList.remove('hidden');
+        renderTable(items);
+      }
+    }
+
+    function renderCards(items) {
+      const defaultAoi = TEST_AOIS[0];
+      document.getElementById('card-grid').innerHTML = items.map(item => {
+        const isCompared = state.compareIds.includes(item.id);
+        const acc = ACCESS_META[item.access_tier] || ACCESS_META.free_reg;
+        const primaryPortal = (item.portals && item.portals[0]) ? item.portals[0] : null;
+        const hasCustom = !!customImages[item.id];
+        return `
+          <article class="bg-white rounded-xl border border-slate-200 overflow-hidden flex flex-col card-hover">
+            <!-- Real Satellite Tile Thumbnail -->
+            <div onclick="openDetailModal('${item.id}')" class="relative h-40 bg-slate-900 cursor-pointer group overflow-hidden">
+              ${buildTileMosaicHtml(item, defaultAoi)}
+              <div class="absolute inset-0 bg-slate-900/10 group-hover:bg-slate-900/30 transition flex items-center justify-center">
+                <span class="opacity-0 group-hover:opacity-100 transition px-3 py-1 rounded-full bg-slate-900/85 text-white text-[11px] font-medium backdrop-blur">
+                  查看真实样图 / STAC / 代码
+                </span>
+              </div>
+              <div class="absolute top-2.5 left-2.5 flex items-center gap-1.5 flex-wrap pr-2">
+                <span class="px-2 py-0.5 rounded-md text-[10px] font-medium bg-slate-900/80 text-white backdrop-blur">${item.modality}</span>
+                <span class="px-2 py-0.5 rounded-md text-[10px] font-mono font-medium bg-blue-600/90 text-white backdrop-blur">${item.spatial_res.split('/')[0].trim()}</span>
+              </div>
+              <div class="absolute bottom-2 left-2 right-2 flex items-center justify-between gap-1">
+                <span class="px-1.5 py-0.5 rounded bg-slate-900/75 text-slate-200 text-[9px] backdrop-blur truncate">
+                  ${hasCustom ? '已绑定本地原图' : `Esri 真实瓦片参考 (z${item.sample_tile_zoom || 13})`}
+                </span>
+                ${item.stac_config ? '<span class="px-1.5 py-0.5 rounded bg-teal-600/90 text-white font-mono text-[9px] shrink-0">STAC 实时</span>' : ''}
+              </div>
+            </div>
+
+            <!-- Card Body -->
+            <div class="p-4 flex-1 flex flex-col">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <h3 onclick="openDetailModal('${item.id}')" class="text-sm font-bold text-slate-900 hover:text-blue-600 cursor-pointer leading-snug">${item.name}</h3>
+                  <p class="text-[11px] text-slate-500 mt-0.5">${item.provider} · ${CATEGORY_META[item.category]?.label || ''}</p>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-1.5 flex-wrap mt-2.5">
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-medium ${acc.cls}">${acc.label}</span>
+                ${item.has_semantic_label
+                  ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-purple-50 text-purple-700 border border-purple-200">带语义 Label</span>'
+                  : '<span class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-slate-100 text-slate-600 border border-slate-200">无语义标注</span>'}
+              </div>
+
+              <div class="mt-3 space-y-1.5 text-[11px] text-slate-600 flex-1">
+                <div class="flex items-start gap-1.5">
+                  <span class="text-slate-400 shrink-0 w-9">格式:</span>
+                  <span class="font-mono text-slate-800 bg-slate-50 px-1.5 rounded border border-slate-200/80 truncate" title="${item.file_format}">${item.file_format}</span>
+                </div>
+                <div class="flex items-start gap-1.5">
+                  <span class="text-slate-400 shrink-0 w-9">标注:</span>
+                  <span class="text-slate-700 line-clamp-2">${item.label_qa_spec}</span>
+                </div>
+                <div class="flex items-start gap-1.5">
+                  <span class="text-slate-400 shrink-0 w-9">门槛:</span>
+                  <span class="text-slate-600 line-clamp-2">${item.access_threshold_detail}</span>
+                </div>
+              </div>
+
+              <!-- Footer Actions -->
+              <div class="mt-3.5 pt-3 border-t border-slate-100 flex items-center justify-between gap-1.5 flex-wrap">
+                <div class="flex items-center gap-1.5">
+                  <button onclick="toggleCompare('${item.id}')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-medium transition border ${
+                    isCompared
+                      ? 'bg-teal-50 text-teal-700 border-teal-300'
+                      : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+                  }">${isCompared ? '✓ 已对比' : '+ 对比'}</button>
+                  <button onclick="openDetailModal('${item.id}')" class="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-blue-600 text-white text-[11px] font-medium transition">详情与样图</button>
+                </div>
+                ${primaryPortal ? `<a href="${primaryPortal.url}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 text-[11px] font-semibold transition flex items-center gap-1">官网直达 ↗</a>` : ''}
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function renderTable(items) {
+      document.getElementById('table-body').innerHTML = items.map(item => {
+        const isCompared = state.compareIds.includes(item.id);
+        const acc = ACCESS_META[item.access_tier] || ACCESS_META.free_reg;
+        return `
+          <tr class="hover:bg-slate-50/80 transition align-top">
+            <td class="py-3 px-3 text-center">
+              <input type="checkbox" ${isCompared ? 'checked' : ''} onchange="toggleCompare('${item.id}')" class="w-4 h-4 rounded border-slate-300 text-blue-600 cursor-pointer mt-0.5" />
+            </td>
+            <td class="py-3 px-3">
+              <div onclick="openDetailModal('${item.id}')" class="font-bold text-slate-900 hover:text-blue-600 cursor-pointer">${item.name}</div>
+              <div class="text-[11px] text-slate-500 mt-0.5">${item.provider}</div>
+              <span class="inline-block mt-1 text-[10px] px-1.5 py-0.5 rounded ${CATEGORY_META[item.category]?.badgeClass || ''}">${CATEGORY_META[item.category]?.label || ''}</span>
+            </td>
+            <td class="py-3 px-3">
+              <div class="font-medium text-slate-800">${item.modality}</div>
+              <div class="font-mono text-[11px] text-blue-700 mt-0.5">${item.spatial_res}</div>
+            </td>
+            <td class="py-3 px-3">
+              <div class="font-mono text-[11px] text-slate-800">${item.file_format}</div>
+              <div class="font-mono text-[10px] text-slate-500 mt-1 line-clamp-2" title="${item.metadata_spec}">${item.metadata_spec}</div>
+            </td>
+            <td class="py-3 px-3">
+              <div class="mb-1">
+                ${item.has_semantic_label
+                  ? '<span class="px-1.5 py-0.5 rounded text-[10px] font-medium bg-purple-50 text-purple-700 border border-purple-200">有语义 Label</span>'
+                  : '<span class="px-1.5 py-0.5 rounded text-[10px] font-medium bg-slate-100 text-slate-600">无语义标注</span>'}
+              </div>
+              <div class="text-[11px] text-slate-600 line-clamp-2">${item.label_qa_spec}</div>
+            </td>
+            <td class="py-3 px-3">
+              <span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-medium ${acc.cls}">${acc.label}</span>
+              <div class="text-[11px] text-slate-600 mt-1 line-clamp-2" title="${item.access_threshold_detail}">${item.access_threshold_detail}</div>
+            </td>
+            <td class="py-3 px-3">
+              <div class="flex flex-col gap-1">
+                ${(item.portals || []).map(p => `<a href="${p.url}" target="_blank" rel="noopener noreferrer" class="text-blue-600 hover:underline font-medium truncate max-w-[150px]" title="${p.url}">${p.label} ↗</a>`).join('')}
+              </div>
+            </td>
+            <td class="py-3 px-3 text-right whitespace-nowrap">
+              <button onclick="openDetailModal('${item.id}')" class="px-2.5 py-1 rounded-md bg-slate-900 hover:bg-blue-600 text-white text-[11px] font-medium transition">样图/代码</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // -------------------------------------------------------------------------
+    // 5. DETAIL MODAL, LIVE STAC FETCH & REAL WGS84 HOVER PROBE
+    // -------------------------------------------------------------------------
+    function openDetailModal(id) {
+      const item = catalogData.find(d => d.id === id);
+      if (!item) return;
+      state.activeDetailId = id;
+      state.activeStacPreview = null;
+      state.activeDetailTab = 'overview';
+
+      const cat = CATEGORY_META[item.category] || CATEGORY_META.intl_open;
+      const acc = ACCESS_META[item.access_tier] || ACCESS_META.free_reg;
+
+      const catBadge = document.getElementById('detail-cat-badge');
+      catBadge.textContent = cat.label;
+      catBadge.className = `text-[11px] font-medium px-2 py-0.5 rounded-md shrink-0 ${cat.badgeClass}`;
+
+      document.getElementById('detail-title').textContent = item.name;
+      document.getElementById('detail-provider').textContent = item.provider;
+
+      document.getElementById('detail-access-badge').innerHTML = `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${acc.cls}">${acc.label}</span>`;
+      document.getElementById('detail-access-threshold').textContent = item.access_threshold_detail;
+      document.getElementById('detail-portals').innerHTML = (item.portals || []).map(p =>
+        `<a href="${p.url}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-white border border-blue-200 hover:border-blue-500 hover:bg-blue-50 text-blue-700 font-semibold text-xs transition flex items-center gap-1 shadow-sm">${p.label} ↗</a>`
+      ).join('');
+
+      document.getElementById('detail-modality').textContent = item.modality;
+      document.getElementById('detail-res').textContent = item.spatial_res;
+      document.getElementById('detail-bands').textContent = item.bands_revisit;
+      document.getElementById('detail-volume').textContent = item.volume_coverage;
+      document.getElementById('detail-format').textContent = item.file_format;
+      document.getElementById('detail-meta').textContent = item.metadata_spec;
+      document.getElementById('detail-label').textContent = item.label_qa_spec;
+      document.getElementById('detail-label-badge').innerHTML = item.has_semantic_label
+        ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-purple-50 text-purple-700 border border-purple-200">含语义标注</span>'
+        : '<span class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-slate-200 text-slate-700">无语义标注</span>';
+      document.getElementById('detail-code').textContent = item.code_snippet || '# 请访问官方检索门户获取下载方式';
+
+      // Show STAC button if supported
+      const stacBtn = document.getElementById('btn-fetch-stac');
+      stacBtn.classList.toggle('hidden', !item.stac_config);
+      document.getElementById('stac-meta-strip').classList.add('hidden');
+
+      setDetailTab('overview');
+      renderAoiSwitcher();
+      renderDetailViewport();
+      document.getElementById('detail-modal').classList.remove('hidden');
+    }
+
+    function closeDetailModal() {
+      document.getElementById('detail-modal').classList.add('hidden');
+      state.activeDetailId = null;
+    }
+
+    function setDetailTab(tab) {
+      state.activeDetailTab = tab;
+      ['overview', 'format', 'code'].forEach(t => {
+        const btn = document.getElementById(`tab-btn-${t}`);
+        const panel = document.getElementById(`tab-panel-${t}`);
+        const active = t === tab;
+        panel.classList.toggle('hidden', !active);
+        btn.className = active
+          ? 'px-3.5 py-2 text-xs font-semibold border-b-2 border-blue-600 text-blue-600 transition'
+          : 'px-3.5 py-2 text-xs font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition';
+      });
+    }
+
+    function renderAoiSwitcher() {
+      document.getElementById('aoi-switcher').innerHTML = TEST_AOIS.map(a => {
+        const active = state.activeAoiId === a.id && !state.activeStacPreview;
+        return `<button onclick="selectAoi('${a.id}')" class="px-2 py-1 rounded-md text-[11px] font-medium transition border ${
+          active
+            ? 'bg-slate-900 text-white border-slate-900'
+            : 'bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-200'
+        }">${a.label}</button>`;
+      }).join('');
+    }
+
+    function selectAoi(aoiId) {
+      state.activeAoiId = aoiId;
+      state.activeStacPreview = null;
+      document.getElementById('stac-meta-strip').classList.add('hidden');
+      renderAoiSwitcher();
+      renderDetailViewport();
+    }
+
+    function renderDetailViewport() {
+      const item = catalogData.find(d => d.id === state.activeDetailId);
+      if (!item) return;
+      const aoi = TEST_AOIS.find(a => a.id === state.activeAoiId) || TEST_AOIS[0];
+      const mediaEl = document.getElementById('viewport-media');
+      const badgeEl = document.getElementById('viewport-source-badge');
+      const scaleEl = document.getElementById('gsd-scale-label');
+      const clearBtn = document.getElementById('btn-clear-custom-img');
+
+      clearBtn.classList.toggle('hidden', !customImages[item.id]);
+
+      if (state.activeStacPreview) {
+        mediaEl.innerHTML = `<img src="${state.activeStacPreview.url}" alt="STAC Live Preview" class="w-full h-full object-contain bg-slate-950 block" onerror="handleStacImgError()" />`;
+        badgeEl.textContent = getHonestSourceNotice(item, 'stac');
+        scaleEl.textContent = item.spatial_res.split('/')[0].trim();
+      } else if (customImages[item.id]) {
+        mediaEl.innerHTML = `<img src="${customImages[item.id]}" alt="${item.name}" class="w-full h-full object-contain bg-slate-950 block" />`;
+        badgeEl.textContent = getHonestSourceNotice(item, 'custom');
+        scaleEl.textContent = item.spatial_res.split('/')[0].trim();
+      } else {
+        mediaEl.innerHTML = buildTileMosaicHtml(item, aoi);
+        badgeEl.textContent = getHonestSourceNotice(item, 'tile');
+        const gsd = approxGsdMeters(aoi.lat, item.sample_tile_zoom || 13);
+        scaleEl.textContent = gsd < 1 ? `~${gsd.toFixed(2)}m/px` : `~${Math.round(gsd)}m/px`;
+      }
+    }
+
+    function restoreTilePreview() {
+      state.activeStacPreview = null;
+      document.getElementById('stac-meta-strip').classList.add('hidden');
+      renderAoiSwitcher();
+      renderDetailViewport();
+    }
+
+    function handleStacImgError() {
+      showToast('STAC 快视图外链加载受限，已自动回退至多分辨率卫星底图');
+      restoreTilePreview();
+    }
+
+    async function fetchStacLivePreview() {
+      const item = catalogData.find(d => d.id === state.activeDetailId);
+      if (!item || !item.stac_config) return;
+      const aoi = TEST_AOIS.find(a => a.id === state.activeAoiId) || TEST_AOIS[0];
+      const btnText = document.getElementById('btn-fetch-stac-text');
+      btnText.textContent = '正在请求公开 STAC...';
+
+      const delta = 0.08;
+      const bbox = [aoi.lon - delta, aoi.lat - delta, aoi.lon + delta, aoi.lat + delta];
+      const endpoint = item.stac_config.provider === 'earth_search'
+        ? 'https://earth-search.aws.element84.com/v1/search'
+        : 'https://planetarycomputer.microsoft.com/api/stac/v1/search';
+
+      try {
+        const resp = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            collections: [item.stac_config.collection],
+            bbox: bbox,
+            limit: 5
+          })
+        });
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        const data = await resp.json();
+        const feat = (data.features || []).find(f =>
+          (f.assets && (f.assets.thumbnail || f.assets.rendered_preview || f.assets.overview))
+        );
+        if (!feat) throw new Error('该区域暂未返回带缩略图的 STAC 景');
+
+        const thumbAsset = feat.assets.thumbnail || feat.assets.rendered_preview || feat.assets.overview;
+        const dt = (feat.properties && feat.properties.datetime) ? feat.properties.datetime.slice(0, 10) : 'N/A';
+        const cloud = (feat.properties && feat.properties['eo:cloud_cover'] !== undefined)
+          ? `${Number(feat.properties['eo:cloud_cover']).toFixed(1)}%`
+          : 'N/A';
+
+        state.activeStacPreview = { url: thumbAsset.href, id: feat.id, datetime: dt, cloud };
+        document.getElementById('stac-meta-details').textContent = `Scene: ${feat.id} | 成像日期: ${dt} | 云量: ${cloud}`;
+        document.getElementById('stac-meta-strip').classList.remove('hidden');
+        renderAoiSwitcher();
+        renderDetailViewport();
+        showToast('已拉取真实 STAC 卫星快视图');
+      } catch (err) {
+        showToast(`STAC 实时拉取受网络/CORS 限制 (${err.message})，继续展示真实卫星底图`);
+      } finally {
+        btnText.textContent = '拉取 STAC 实时样图';
+      }
+    }
+
+    // Real WGS84 coordinate hover readout on Esri Tile Grid
+    document.getElementById('imagery-viewport').addEventListener('mousemove', (e) => {
+      const grid = document.querySelector('#viewport-media .tile-grid');
+      const coordEl = document.getElementById('viewport-coord-badge');
+      if (!grid) {
+        coordEl.textContent = state.activeStacPreview ? 'STAC 真实快视图模式' : '已绑定本地真实样图';
+        return;
+      }
+      const rect = grid.getBoundingClientRect();
+      const fx = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      const fy = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
+      const tx = Number(grid.dataset.tx) + fx * 2;
+      const ty = Number(grid.dataset.ty) + fy * 2;
+      const tz = Number(grid.dataset.tz);
+      const { lat, lon } = tileToLatLon(tx, ty, tz);
+      const latDir = lat >= 0 ? 'N' : 'S';
+      const lonDir = lon >= 0 ? 'E' : 'W';
+      coordEl.textContent = `WGS84: ${Math.abs(lat).toFixed(4)}°${latDir}, ${Math.abs(lon).toFixed(4)}°${lonDir}`;
+    });
+
+    // Local image Upload / Drag-Drop / Ctrl+V Paste
+    function bindImageFile(file) {
+      if (!file || !file.type.startsWith('image/') || !state.activeDetailId) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        customImages[state.activeDetailId] = ev.target.result;
+        state.activeStacPreview = null;
+        document.getElementById('stac-meta-strip').classList.add('hidden');
+        saveCustomImages();
+        renderDetailViewport();
+        renderResults();
+        showToast('已绑定本地真实样图（可右上角打包导出单文件 HTML）');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function handleCustomImageUpload(e) {
+      if (e.target.files && e.target.files[0]) bindImageFile(e.target.files[0]);
+    }
+    function handleDragOver(e) {
+      e.preventDefault();
+      document.getElementById('imagery-viewport').classList.add('drop-active');
+    }
+    function handleDragLeave(e) {
+      document.getElementById('imagery-viewport').classList.remove('drop-active');
+    }
+    function handleDropImage(e) {
+      e.preventDefault();
+      document.getElementById('imagery-viewport').classList.remove('drop-active');
+      if (e.dataTransfer.files && e.dataTransfer.files[0]) bindImageFile(e.dataTransfer.files[0]);
+    }
+    document.addEventListener('paste', (e) => {
+      if (!state.activeDetailId) return;
+      const items = (e.clipboardData || {}).items || [];
+      for (const it of items) {
+        if (it.type.startsWith('image/')) {
+          bindImageFile(it.getAsFile());
+          break;
+        }
+      }
+    });
+    function clearCustomImage() {
+      if (!state.activeDetailId) return;
+      delete customImages[state.activeDetailId];
+      saveCustomImages();
+      renderDetailViewport();
+      renderResults();
+      showToast('已恢复默认多分辨率卫星底图');
+    }
+
+    // -------------------------------------------------------------------------
+    // 6. COMPARISON MATRIX (UP TO 4 ITEMS)
+    // -------------------------------------------------------------------------
+    function toggleCompare(id) {
+      const idx = state.compareIds.indexOf(id);
+      if (idx > -1) state.compareIds.splice(idx, 1);
+      else {
+        if (state.compareIds.length >= 4) {
+          showToast('对比篮最多支持同时选择 4 项数据源');
+          return;
+        }
+        state.compareIds.push(id);
+      }
+      renderCompareBar();
+      renderResults();
+    }
+
+    function clearCompare() {
+      state.compareIds = [];
+      renderCompareBar();
+      renderResults();
+    }
+
+    function renderCompareBar() {
+      const bar = document.getElementById('compare-bar');
+      if (state.compareIds.length === 0) {
+        bar.classList.add('hidden');
+        return;
+      }
+      bar.classList.remove('hidden');
+      document.getElementById('compare-count').textContent = state.compareIds.length;
+      document.getElementById('compare-pills').innerHTML = state.compareIds.map(id => {
+        const it = catalogData.find(d => d.id === id);
+        if (!it) return '';
+        return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-[11px] text-slate-200">
+          ${it.name.split('(')[0].trim()}
+          <button onclick="toggleCompare('${id}')" class="text-slate-400 hover:text-white ml-0.5">×</button>
+        </span>`;
+      }).join('');
+    }
+
+    function openCompareModal() {
+      const items = state.compareIds.map(id => catalogData.find(d => d.id === id)).filter(Boolean);
+      if (!items.length) return;
+      const rows = [
+        { label: '运营机构', fn: it => it.provider },
+        { label: '传感器模态', fn: it => it.modality },
+        { label: '空间分辨率', fn: it => `<span class="font-mono text-blue-700 font-semibold">${it.spatial_res}</span>` },
+        { label: '波段与重访', fn: it => it.bands_revisit },
+        { label: '存储格式', fn: it => `<span class="font-mono">${it.file_format}</span>` },
+        { label: 'Meta 元数据', fn: it => `<span class="font-mono text-[11px]">${it.metadata_spec}</span>` },
+        { label: 'Label / 掩膜', fn: it => it.label_qa_spec },
+        { label: '数据量与覆盖', fn: it => it.volume_coverage },
+        { label: '获取门槛说明', fn: it => it.access_threshold_detail },
+        { label: '官方直达入口', fn: it => (it.portals || []).map(p => `<a href="${p.url}" target="_blank" rel="noopener noreferrer" class="block text-blue-600 hover:underline font-medium">${p.label} ↗</a>`).join('') }
+      ];
+      document.getElementById('compare-table-container').innerHTML = `
+        <table class="w-full text-left border-collapse text-xs">
+          <thead>
+            <tr class="border-b border-slate-200 bg-slate-50">
+              <th class="py-3 px-3 text-slate-500 font-semibold w-28">对比维度</th>
+              ${items.map(it => `<th class="py-3 px-4 text-slate-900 font-bold min-w-[210px]">${it.name}</th>`).join('')}
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            ${rows.map(r => `
+              <tr class="align-top">
+                <td class="py-3 px-3 font-medium text-slate-500 bg-slate-50/50">${r.label}</td>
+                ${items.map(it => `<td class="py-3 px-4 text-slate-800 leading-relaxed">${r.fn(it)}</td>`).join('')}
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>`;
+      document.getElementById('compare-modal').classList.remove('hidden');
+    }
+
+    function closeCompareModal() {
+      document.getElementById('compare-modal').classList.add('hidden');
+    }
+
+    // -------------------------------------------------------------------------
+    // 7. ADD NEW SOURCE & MULTI-FORMAT EXPORT (+ STANDALONE HTML PACKAGER)
+    // -------------------------------------------------------------------------
+    function openAddModal() { document.getElementById('add-modal').classList.remove('hidden'); }
+    function closeAddModal() { document.getElementById('add-modal').classList.add('hidden'); }
+
+    function handleAddSource(e) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const resTier = fd.get('res_tier');
+      const zoomMap = { submeter: 17, high: 15, medium: 13, coarse: 8 };
+      const portalUrl = fd.get('portal_url').trim();
+      const newItem = {
+        id: 'custom_' + Date.now(),
+        name: fd.get('name').trim(),
+        provider: fd.get('provider').trim(),
+        category: fd.get('category'),
+        modality: fd.get('modality'),
+        spatial_res: fd.get('spatial_res').trim(),
+        res_tier: resTier,
+        bands_revisit: fd.get('bands_revisit').trim() || '自定义波段与重访说明',
+        file_format: fd.get('file_format').trim() || 'GeoTIFF',
+        metadata_spec: fd.get('metadata_spec').trim() || 'JSON / XML',
+        has_semantic_label: fd.get('has_semantic_label') === 'true',
+        label_qa_spec: fd.get('label_qa_spec').trim() || '无语义标注',
+        volume_coverage: fd.get('volume_coverage').trim() || '按需归档',
+        access_tier: fd.get('access_tier'),
+        access_threshold_detail: fd.get('access_threshold_detail').trim() || '请联系发布方或通过官方门户检索',
+        portals: portalUrl ? [{ label: '官方入口', url: portalUrl }] : [],
+        sample_tile_zoom: zoomMap[resTier] || 13,
+        stac_config: null,
+        code_snippet: `# ${fd.get('name').trim()} 数据读取示例\n# 格式: ${fd.get('file_format') || 'GeoTIFF'}`
+      };
+      catalogData.unshift(newItem);
+      saveCatalogData();
+      renderPresets();
+      renderCategoryTabs();
+      renderResults();
+      e.target.reset();
+      closeAddModal();
+      showToast(`已新增数据源：${newItem.name}`);
+    }
+
+    function resetCustomData() {
+      localStorage.removeItem(STORAGE_DATA_KEY);
+      localStorage.removeItem(STORAGE_IMG_KEY);
+      catalogData = JSON.parse(JSON.stringify(EMBEDDED_CATALOG_DATA));
+      customImages = Object.assign({}, EMBEDDED_CUSTOM_IMAGES);
+      toggleExportMenu(true);
+      renderPresets();
+      renderCategoryTabs();
+      renderResults();
+      showToast('已恢复默认 22 条权威数据源');
+    }
+
+    function toggleExportMenu(forceClose = false) {
+      const menu = document.getElementById('export-menu');
+      if (forceClose) menu.classList.add('hidden');
+      else menu.classList.toggle('hidden');
+    }
+
+    function downloadFile(content, filename, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function exportData(format) {
+      const items = getFilteredData();
+      toggleExportMenu(true);
+      if (!items.length) { showToast('当前筛选结果为空'); return; }
+
+      if (format === 'json') {
+        downloadFile(JSON.stringify(items, null, 2), 'rs_data_catalog_v2.json', 'application/json;charset=utf-8');
+        showToast(`已导出 JSON (${items.length} 条)`);
+      } else if (format === 'csv') {
+        const headers = ['id','name','provider','category','modality','spatial_res','file_format','metadata_spec','has_semantic_label','label_qa_spec','volume_coverage','access_tier','access_threshold_detail','portals'];
+        const esc = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+        const rows = items.map(it => headers.map(h => h === 'portals'
+          ? esc((it.portals || []).map(p => `${p.label}: ${p.url}`).join(' | '))
+          : esc(it[h])
+        ).join(','));
+        downloadFile('\uFEFF' + [headers.join(','), ...rows].join('\n'), 'rs_data_catalog_v2.csv', 'text/csv;charset=utf-8');
+        showToast(`已导出 Excel 友好 CSV (${items.length} 条)`);
+      } else if (format === 'markdown') {
+        const lines = [
+          '# 国内外卫星遥感数据源全景调研报告 (RS Data Catalog v2.0)',
+          '',
+          `> 导出时间：${new Date().toLocaleString()} | 共收录 ${items.length} 项数据源`,
+          '',
+          '| 数据源 | 运营机构 | 模态与分辨率 | 存储格式 & Meta | Label / 原生掩膜 | 获取门槛与实操说明 | 官方直达链接 |',
+          '| :--- | :--- | :--- | :--- | :--- | :--- | :--- |',
+          ...items.map(it => {
+            const links = (it.portals || []).map(p => `[${p.label}](${p.url})`).join('<br>');
+            return `| **${it.name}** | ${it.provider} | ${it.modality}<br>\`${it.spatial_res}\` | \`${it.file_format}\`<br>${it.metadata_spec} | ${it.label_qa_spec} | ${it.access_threshold_detail} | ${links} |`;
+          })
+        ];
+        downloadFile(lines.join('\n'), 'RS_Data_Catalog_Report_v2.md', 'text/markdown;charset=utf-8');
+        showToast(`已导出 Markdown 调研报告 (${items.length} 条)`);
+      }
+    }
+
+    function exportStandaloneHtml() {
+      toggleExportMenu(true);
+      try {
+        const cloneDoc = document.documentElement.cloneNode(true);
+        const dataScript = cloneDoc.querySelector('#embedded-catalog-script');
+        const safeCatalogJson = JSON.stringify(catalogData).replace(/<\/script>/gi, '<\\/script>');
+        const safeImagesJson = JSON.stringify(customImages).replace(/<\/script>/gi, '<\\/script>');
+        dataScript.textContent = `\nconst EMBEDDED_CATALOG_DATA = ${safeCatalogJson};\nconst EMBEDDED_CUSTOM_IMAGES = ${safeImagesJson};\n`;
+
+        // Ensure modals/menus are closed in exported snapshot
+        ['detail-modal', 'compare-modal', 'add-modal', 'export-menu', 'toast'].forEach(id => {
+          const el = cloneDoc.querySelector(`#${id}`);
+          if (el) el.classList.add('hidden');
+        });
+
+        const htmlString = '<!DOCTYPE html>\n' + cloneDoc.outerHTML;
+        downloadFile(htmlString, 'rs_data_catalog_deliverable.html', 'text/html;charset=utf-8');
+        const imgCount = Object.keys(customImages).length;
+        showToast(`已打包导出单文件交付版 HTML（含 ${catalogData.length} 源、${imgCount} 张本地样图）`);
+      } catch (e) {
+        showToast('打包导出失败：' + e.message);
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // 8. UI HELPERS & INIT
+    // -------------------------------------------------------------------------
+    function copyText(text, msg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); showToast(msg); } catch (e) { showToast('复制失败，请手动复制'); }
+      document.body.removeChild(ta);
+    }
+    function copyCodeSnippet() { copyText(document.getElementById('detail-code').textContent, 'Python / GEE 示例代码已复制'); }
+    function copyCurrentItemMarkdown() {
+      const it = catalogData.find(d => d.id === state.activeDetailId);
+      if (!it) return;
+      const links = (it.portals || []).map(p => `[${p.label}](${p.url})`).join(' / ');
+      copyText(`| **${it.name}** (${it.provider}) | ${it.modality} (${it.spatial_res}) | \`${it.file_format}\` | ${it.label_qa_spec} | ${it.access_threshold_detail} | ${links} |`, 'Markdown 表格行已复制');
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 3000);
+    }
+
+    function setViewMode(mode) {
+      state.viewMode = mode;
+      const c = document.getElementById('btn-view-card');
+      const t = document.getElementById('btn-view-table');
+      const activeCls = 'px-2.5 py-1.5 rounded-md text-xs font-medium transition bg-white text-slate-900 shadow-sm flex items-center gap-1.5';
+      const idleCls = 'px-2.5 py-1.5 rounded-md text-xs font-medium transition text-slate-600 hover:text-slate-900 flex items-center gap-1.5';
+      c.className = mode === 'card' ? activeCls : idleCls;
+      t.className = mode === 'table' ? activeCls : idleCls;
+      renderResults();
+    }
+
+    function selectPreset(id) { state.preset = id; renderPresets(); renderResults(); }
+    function selectCategory(cat) { state.category = cat; renderCategoryTabs(); renderResults(); }
+    function applyFilters() {
+      state.modality = document.getElementById('filter-modality').value;
+      state.res = document.getElementById('filter-res').value;
+      state.access = document.getElementById('filter-access').value;
+      state.label = document.getElementById('filter-label').value;
+      renderResults();
+    }
+    function clearSearch() {
+      document.getElementById('search-input').value = '';
+      state.search = '';
+      document.getElementById('clear-search-btn').classList.add('hidden');
+      renderResults();
+    }
+    function resetAllFilters() {
+      state.category = 'all'; state.preset = 'all'; state.search = '';
+      state.modality = 'all'; state.res = 'all'; state.access = 'all'; state.label = 'all';
+      document.getElementById('search-input').value = '';
+      document.getElementById('clear-search-btn').classList.add('hidden');
+      ['filter-modality', 'filter-res', 'filter-access', 'filter-label'].forEach(id => document.getElementById(id).value = 'all');
+      renderPresets(); renderCategoryTabs(); renderResults();
+    }
+
+    document.getElementById('search-input').addEventListener('input', (e) => {
+      state.search = e.target.value;
+      document.getElementById('clear-search-btn').classList.toggle('hidden', !state.search);
+      renderResults();
+    });
+    document.addEventListener('click', (e) => {
+      const w = document.getElementById('export-dropdown-wrapper');
+      if (w && !w.contains(e.target)) toggleExportMenu(true);
+    });
+    window.addEventListener('DOMContentLoaded', () => {
+      renderPresets();
+      renderCategoryTabs();
+      renderResults();
+    });
+  </script>
+</body>
+</html>
