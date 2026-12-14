@@ -80,7 +80,7 @@
           <div>
             <div class="flex items-center gap-2 flex-wrap">
               <h1 class="text-base sm:text-lg font-bold text-slate-900 tracking-tight">卫星遥感数据源全景检索台</h1>
-              <span class="text-[11px] font-mono font-semibold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200">共 <span id="header-total-badge">22</span> 个数据源</span>
+              <span class="text-[11px] font-mono font-semibold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200">v2.0 交付版 · 收录 <span id="header-total-badge">22</span> 源</span>
             </div>
             <p class="text-[11px] text-slate-500 mt-0.5">国内外卫星源 &amp; AI 基准库 · 真实卫星瓦片 / STAC 实时快视图 / 官方直达入口 / 获取门槛避坑指南</p>
           </div>
@@ -142,36 +142,6 @@
 
   <!-- ==================== MAIN WORKSPACE ==================== -->
   <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-4 flex-1">
-
-    <section id="mission-data" aria-labelledby="mission-title" class="mb-5 rounded-xl border border-slate-200 bg-white">
-      <h2 id="mission-title" class="px-4 pt-3 text-base font-semibold text-slate-900">天基任务数据清单</h2>
-      <p class="px-4 pb-3 pt-1 text-sm text-slate-600">按《天基任务数据清单》整理，共 4 类任务数据。</p>
-      <div class="overflow-x-auto"><table class="w-full text-left text-xs sm:text-sm">
-        <thead class="bg-slate-50 text-slate-600"><tr><th scope="col" class="p-2 sm:px-4">任务类别</th><th scope="col" class="p-2 sm:px-4">数据内容</th><th scope="col" class="p-2 sm:px-4">数据量</th></tr></thead>
-        <tbody class="divide-y divide-slate-100 text-slate-700">
-          <tr id="satellite-network" class="scroll-mt-28"><th scope="row" class="p-2 sm:px-4">卫星网络数据</th><td class="p-2 sm:px-4">2024 年卫星与蜂窝网络并发路测，记录上下行吞吐量、时延、信噪比与服务中断。</td><td class="p-2 sm:px-4">278,011 条遥测记录，3 条路线累计超过 4,200 km</td></tr>
-          <tr id="radiation-data" class="scroll-mt-28"><th scope="row" class="p-2 sm:px-4">辐照数据</th><td class="p-2 sm:px-4">伽马暴光子事例，以及按观测时段配对的轨道与姿态文件。</td><td class="p-2 sm:px-4">903 段观测；光子事例约 16 GB，轨道与姿态约 20 MB</td></tr>
-          <tr id="space-awareness" class="scroll-mt-28"><th scope="row" class="p-2 sm:px-4">空间态势感知数据</th><td class="p-2 sm:px-4">连续天基图像（FITS）及辅助字段，另含空间物体、碎片等编目数据。</td><td class="p-2 sm:px-4">15 帧，覆盖约 21 秒；每帧 4096 × 4096 像素、16 位。编目条数未注明</td></tr>
-          <tr id="orbit-data" class="scroll-mt-28"><th scope="row" class="p-2 sm:px-4">卫星轨道数据</th><td class="p-2 sm:px-4">2005–2026 年近圆低轨卫星的两行轨道根数（TLE），附精密轨道真值。</td><td class="p-2 sm:px-4">31 颗卫星，共 102,529 条 TLE</td></tr>
-        </tbody>
-      </table></div>
-    </section>
-
-    <section id="sensor-summary" aria-labelledby="sensor-title" class="mb-5 scroll-mt-24 overflow-hidden rounded-xl border border-slate-200 bg-white">
-      <h2 id="sensor-title" class="px-4 pt-3 text-base font-semibold text-slate-900">代表性遥感数据</h2>
-      <p id="catalog-volume" class="px-4 pb-3 pt-1 text-sm text-slate-600"></p>
-      <div class="overflow-x-auto"><table class="w-full text-left text-xs sm:text-sm">
-        <thead class="bg-slate-50 text-slate-600"><tr><th scope="col" class="p-2 sm:px-4">传感器类型</th><th scope="col" class="p-2 sm:px-4">数据产品</th><th scope="col" class="p-2 sm:px-4">数据量</th><th scope="col" class="p-2 sm:px-4">获取入口</th></tr></thead>
-        <tbody class="divide-y divide-slate-100 text-slate-700">
-          <tr><td class="p-2 sm:px-4">多光谱光学</td><td class="p-2 sm:px-4"><a class="text-blue-700 underline underline-offset-2" href="#source-sentinel_2">L2A 地表反射率影像</a></td><td class="p-2 sm:px-4">单景约 0.5–1 GB；全系列归档达 PB 级</td><td class="p-2 sm:px-4"><a href="https://planetarycomputer.microsoft.com/dataset/sentinel-2-l2a" target="_blank" rel="noopener noreferrer" aria-label="L2A 地表反射率影像官方入口（新标签页）" class="whitespace-nowrap text-blue-700 underline">官方入口 ↗</a></td></tr>
-          <tr><td class="p-2 sm:px-4">高分辨率光学</td><td class="p-2 sm:px-4"><a class="text-blue-700 underline underline-offset-2" href="#source-fmow">fMoW 多时相地物功能分类影像</a></td><td class="p-2 sm:px-4">超过 100 万张影像</td><td class="p-2 sm:px-4"><a href="https://github.com/fMoW/dataset" target="_blank" rel="noopener noreferrer" aria-label="fMoW 多时相地物功能分类影像官方入口（新标签页）" class="whitespace-nowrap text-blue-700 underline">官方入口 ↗</a></td></tr>
-          <tr><td class="p-2 sm:px-4">合成孔径雷达</td><td class="p-2 sm:px-4"><a class="text-blue-700 underline underline-offset-2" href="#source-sentinel_1">C 波段双极化雷达影像</a></td><td class="p-2 sm:px-4">全系列历史归档达 PB 级</td><td class="p-2 sm:px-4"><a href="https://planetarycomputer.microsoft.com/dataset/sentinel-1-rtc" target="_blank" rel="noopener noreferrer" aria-label="C 波段双极化雷达影像官方入口（新标签页）" class="whitespace-nowrap text-blue-700 underline">官方入口 ↗</a></td></tr>
-          <tr><td class="p-2 sm:px-4">合成孔径雷达</td><td class="p-2 sm:px-4"><a class="text-blue-700 underline underline-offset-2" href="#source-umbra_sar">X 波段聚束雷达开放样本</a></td><td class="p-2 sm:px-4">公开样本数千景</td><td class="p-2 sm:px-4"><a href="https://umbra.space/open-data/" target="_blank" rel="noopener noreferrer" aria-label="X 波段聚束雷达开放样本官方入口（新标签页）" class="whitespace-nowrap text-blue-700 underline">官方入口 ↗</a></td></tr>
-          <tr><td class="p-2 sm:px-4">可见光与热红外</td><td class="p-2 sm:px-4"><a class="text-blue-700 underline underline-offset-2" href="#source-modis_viirs">全球地表温度与火点产品</a></td><td class="p-2 sm:px-4">所属多波段观测归档合计达 PB 级</td><td class="p-2 sm:px-4"><a href="https://search.earthdata.nasa.gov/" target="_blank" rel="noopener noreferrer" aria-label="全球地表温度与火点产品官方入口（新标签页）" class="whitespace-nowrap text-blue-700 underline">官方入口 ↗</a></td></tr>
-          <tr><td class="p-2 sm:px-4">多光谱光学与雷达</td><td class="p-2 sm:px-4"><a class="text-blue-700 underline underline-offset-2" href="#source-bigearthnet_v2">BigEarthNet v2.0 土地覆盖配对切片</a></td><td class="p-2 sm:px-4">约 54.9 万对，影像约 110 GiB</td><td class="p-2 sm:px-4"><a href="https://bigearth.net/" target="_blank" rel="noopener noreferrer" aria-label="BigEarthNet v2.0 土地覆盖配对切片官方入口（新标签页）" class="whitespace-nowrap text-blue-700 underline">官方入口 ↗</a></td></tr>
-        </tbody>
-      </table></div>
-    </section>
 
     <!-- Quick Scenario Presets -->
     <section class="mb-3.5">
@@ -606,7 +576,6 @@
       // ==================== A. 国外公益开源 (5条) ====================
       {
         id: 'sentinel_2',
-        volumeLabel: 'PB 级',
         name: 'Sentinel-2 (哨兵二号)',
         provider: 'ESA Copernicus',
         category: 'intl_open',
@@ -644,7 +613,6 @@ print("Scene:", item.id, "Visual COG:", item.assets["visual"].href)`
       },
       {
         id: 'sentinel_1',
-        volumeLabel: 'PB 级',
         name: 'Sentinel-1 (哨兵一号)',
         provider: 'ESA Copernicus',
         category: 'intl_open',
@@ -684,7 +652,6 @@ print("VV:", item.assets["vv"].href, "VH:", item.assets["vh"].href)`
       },
       {
         id: 'landsat_8_9',
-        volumeLabel: 'PB 级',
         name: 'Landsat 8 / 9',
         provider: 'USGS / NASA',
         category: 'intl_open',
@@ -721,7 +688,6 @@ for it in search.items():
       },
       {
         id: 'modis_viirs',
-        volumeLabel: 'PB 级',
         name: 'MODIS / VIIRS',
         provider: 'NASA / NOAA',
         category: 'intl_open',
@@ -786,7 +752,6 @@ print("Shape:", no2.shape, "Units:", no2.attrs.get("units"))`
       // ==================== B. 国外商业星座 (5条) ====================
       {
         id: 'planet_labs',
-        volumeLabel: '日增数亿 km²',
         name: 'Planet Labs (PlanetScope / SkySat / Tanager)',
         provider: 'Planet Labs',
         category: 'intl_commercial',
@@ -879,7 +844,6 @@ for col in list(catalog.get_collections())[:5]:
       },
       {
         id: 'umbra_sar',
-        volumeLabel: '开放样本数千景',
         name: 'Umbra Space (商业超高分 SAR)',
         provider: 'Umbra',
         category: 'intl_commercial',
@@ -908,7 +872,6 @@ aws s3 cp s3://umbra-open-data-catalog/sar-data/tasks/.../GEC.tif ./ --no-sign-r
       },
       {
         id: 'capella_iceye',
-        volumeLabel: 'Capella 超数万景',
         name: 'Capella Space / ICEYE',
         provider: 'Capella / ICEYE',
         category: 'intl_commercial',
@@ -920,7 +883,7 @@ aws s3 cp s3://umbra-open-data-catalog/sar-data/tasks/.../GEC.tif ./ --no-sign-r
         metadata_spec: 'STAC JSON + 传感器轨道 XML',
         has_semantic_label: false,
         label_qa_spec: '无语义标注',
-        volume_coverage: 'Capella 超数万景，支持高频重访',
+        volume_coverage: 'Capella 归档超数万景，支持高频重访',
         access_tier: 'commercial_open_sample',
         access_threshold_detail: '商业付费；Capella Open Data 与 ICEYE 官方样例页提供免费灾害与典型地物 SAR 样本，可直接下载用于科研验证。',
         portals: [
@@ -941,7 +904,6 @@ with rasterio.open("CAPELLA_GEC.tif") as src:
       // ==================== C. 国内主流卫星 (6条) ====================
       {
         id: 'gf_series',
-        volumeLabel: 'PB 级',
         name: '高分系列 (GF-1 至 GF-7)',
         provider: '中国资源卫星应用中心 (CRESDA)',
         category: 'cn_domestic',
@@ -1000,7 +962,6 @@ with rasterio.open("ZY1E_AHSI_VNIR_SWIR.tif") as src:
       },
       {
         id: 'fy_series',
-        volumeLabel: 'PB 级',
         name: '风云系列 (FY-3 极轨 / FY-4 静止)',
         provider: '国家卫星气象中心 (NSMC)',
         category: 'cn_domestic',
@@ -1057,7 +1018,6 @@ with h5py.File("H1C_OPER_OCT_L2A.h5", "r") as f:
       },
       {
         id: 'jilin_1',
-        volumeLabel: '日增数百万 km²',
         name: '吉林一号 (Jilin-1)',
         provider: '长光卫星',
         category: 'cn_domestic',
@@ -1115,7 +1075,6 @@ Map.addLayer(col.median(), {bands: ["B4","B3","B2"], min: 0, max: 3000}, "RGB");
       // ==================== D. AI 带标注基准集与统一检索枢纽 (6条) ====================
       {
         id: 'bigearthnet_v2',
-        volumeLabel: '约 110 GiB · 54.9 万对切片',
         name: 'BigEarthNet v2.0 (reBEN)',
         provider: 'TU Berlin',
         category: 'ml_ready_hubs',
@@ -1145,7 +1104,6 @@ print("Tensor:", sample["image"].shape, "Multi-label:", sample["label"])`
       },
       {
         id: 'dynamic_world',
-        volumeLabel: 'TB 至 PB 级（按需切片）',
         name: 'Dynamic World',
         provider: 'Google / WRI',
         category: 'ml_ready_hubs',
@@ -1175,7 +1133,6 @@ Map.addLayer(modeLabel, {min: 0, max: 8}, "Dynamic World");`
       },
       {
         id: 'fmow',
-        volumeLabel: '超 100 万张影像',
         name: 'fMoW (Functional Map of the World)',
         provider: 'IARPA / Stanford',
         category: 'ml_ready_hubs',
@@ -1201,7 +1158,6 @@ aws s3 ls s3://spacenet-dataset/Hosted-Datasets/fmow/ --no-sign-request`
       },
       {
         id: 'fair1m_dota',
-        volumeLabel: '数十万至百万级目标',
         name: 'FAIR1M / DOTA-v2.0',
         provider: '中科院空天院 / 武汉大学',
         category: 'ml_ready_hubs',
@@ -1232,7 +1188,6 @@ with open("P0001.txt", "r") as f:
       },
       {
         id: 'planetary_stac',
-        volumeLabel: '平台可访问 PB 级',
         name: 'Microsoft Planetary Computer & STAC Index',
         provider: 'Microsoft / STAC 社区',
         category: 'ml_ready_hubs',
@@ -1265,7 +1220,6 @@ print("Collections:", [c.id for c in list(catalog.get_collections())[:8]])`
       },
       {
         id: 'gee_pie_engine',
-        volumeLabel: '平台可访问 PB 级',
         name: 'Google Earth Engine (GEE) & PIE-Engine',
         provider: 'Google / 航天宏图',
         category: 'ml_ready_hubs',
@@ -1512,31 +1466,11 @@ print("Count:", s2.size().getInfo())`
       }).join('');
     }
 
-    const embeddedSizes = new Map(EMBEDDED_CATALOG_DATA.map(item => [item.id, item.volumeLabel]));
-    function volumeLabel(item) {
-      const size = item.volumeLabel || embeddedSizes.get(item.id) || item.volume?.label;
-      if (size) return size;
-      if (item.id.startsWith('custom_') && item.volume_coverage !== '按需归档' && item.volume_coverage) {
-        return item.volume_coverage;
-      }
-      return '暂无规模数据';
-    }
-
-    function volumeBadge(item) {
-      const span = document.createElement('span');
-      span.className = 'inline-block px-2 py-0.5 rounded-full text-[10px] font-medium bg-teal-50 text-teal-800 border border-teal-200';
-      span.textContent = '数据量 · ' + volumeLabel(item);
-      return span.outerHTML;
-    }
-
     function renderResults() {
       const items = getFilteredData();
       document.getElementById('result-count').textContent = items.length;
       document.getElementById('total-count').textContent = catalogData.length;
       document.getElementById('header-total-badge').textContent = catalogData.length;
-      const includesPbArchive = catalogData.some(item => volumeLabel(item) === 'PB 级');
-      document.getElementById('catalog-volume').textContent = `共收录 ${catalogData.length} 个数据源`
-        + (includesPbArchive ? '，部分数据源的历史归档达 PB 级。' : '。');
 
       const cardGrid = document.getElementById('card-grid');
       const tableView = document.getElementById('table-view');
@@ -1600,7 +1534,6 @@ print("Count:", s2.size().getInfo())`
               </div>
 
               <div class="flex items-center gap-1.5 flex-wrap mt-2.5">
-                ${volumeBadge(item)}
                 <span class="px-2 py-0.5 rounded-full text-[10px] font-medium ${acc.cls}">${acc.label}</span>
                 ${item.has_semantic_label
                   ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-purple-50 text-purple-700 border border-purple-200">带语义 Label</span>'
@@ -1736,19 +1669,7 @@ print("Count:", s2.size().getInfo())`
       document.getElementById('detail-modal').classList.remove('hidden');
     }
 
-    function syncDetailLink() {
-      if (location.hash.startsWith('#source-')) {
-        openDetailModal(location.hash.slice(8));
-      } else if (state.activeDetailId) {
-        closeDetailModal();
-      }
-    }
-    window.addEventListener('hashchange', syncDetailLink);
-
     function closeDetailModal() {
-      if (location.hash.startsWith('#source-')) {
-        history.replaceState(null, '', location.pathname + location.search + '#sensor-summary');
-      }
       document.getElementById('detail-modal').classList.add('hidden');
       state.activeDetailId = null;
     }
@@ -2136,7 +2057,7 @@ print("Count:", s2.size().getInfo())`
       try {
         const cloneDoc = document.documentElement.cloneNode(true);
         const dataScript = cloneDoc.querySelector('#embedded-catalog-script');
-        const safeCatalogJson = JSON.stringify(catalogData.map(item => ({ ...item, volumeLabel: volumeLabel(item) }))).replace(/<\/script>/gi, '<\\/script>');
+        const safeCatalogJson = JSON.stringify(catalogData).replace(/<\/script>/gi, '<\\/script>');
         const safeImagesJson = JSON.stringify(customImages).replace(/<\/script>/gi, '<\\/script>');
         dataScript.textContent = `\nconst EMBEDDED_CATALOG_DATA = ${safeCatalogJson};\nconst EMBEDDED_CUSTOM_IMAGES = ${safeImagesJson};\n`;
 
@@ -2233,7 +2154,6 @@ print("Count:", s2.size().getInfo())`
       renderPresets();
       renderCategoryTabs();
       renderResults();
-      syncDetailLink();
     });
   </script>
 </body>
