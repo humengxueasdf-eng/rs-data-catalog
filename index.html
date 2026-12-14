@@ -143,6 +143,20 @@
   <!-- ==================== MAIN WORKSPACE ==================== -->
   <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-4 flex-1">
 
+    <section id="mission-data" aria-labelledby="mission-title" class="mb-5 rounded-xl border border-slate-200 bg-white">
+      <h2 id="mission-title" class="px-4 pt-3 text-base font-semibold text-slate-900">天基任务数据清单</h2>
+      <p class="px-4 pb-3 pt-1 text-sm text-slate-600">按《天基任务数据清单》整理，共 4 类任务数据。</p>
+      <div class="overflow-x-auto"><table class="w-full text-left text-xs sm:text-sm">
+        <thead class="bg-slate-50 text-slate-600"><tr><th scope="col" class="p-2 sm:px-4">任务类别</th><th scope="col" class="p-2 sm:px-4">数据内容</th><th scope="col" class="p-2 sm:px-4">数据量</th></tr></thead>
+        <tbody class="divide-y divide-slate-100 text-slate-700">
+          <tr id="satellite-network" class="scroll-mt-28"><th scope="row" class="p-2 sm:px-4">卫星网络数据</th><td class="p-2 sm:px-4">2024 年卫星与蜂窝网络并发路测，记录上下行吞吐量、时延、信噪比与服务中断。</td><td class="p-2 sm:px-4">278,011 条遥测记录，3 条路线累计超过 4,200 km</td></tr>
+          <tr id="radiation-data" class="scroll-mt-28"><th scope="row" class="p-2 sm:px-4">辐照数据</th><td class="p-2 sm:px-4">伽马暴光子事例，以及按观测时段配对的轨道与姿态文件。</td><td class="p-2 sm:px-4">903 段观测；光子事例约 16 GB，轨道与姿态约 20 MB</td></tr>
+          <tr id="space-awareness" class="scroll-mt-28"><th scope="row" class="p-2 sm:px-4">空间态势感知数据</th><td class="p-2 sm:px-4">连续天基图像（FITS）及辅助字段，另含空间物体、碎片等编目数据。</td><td class="p-2 sm:px-4">15 帧，覆盖约 21 秒；每帧 4096 × 4096 像素、16 位。编目条数未注明</td></tr>
+          <tr id="orbit-data" class="scroll-mt-28"><th scope="row" class="p-2 sm:px-4">卫星轨道数据</th><td class="p-2 sm:px-4">2005–2026 年近圆低轨卫星的两行轨道根数（TLE），附精密轨道真值。</td><td class="p-2 sm:px-4">31 颗卫星，共 102,529 条 TLE</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
     <section id="sensor-summary" aria-labelledby="sensor-title" class="mb-5 scroll-mt-24 overflow-hidden rounded-xl border border-slate-200 bg-white">
       <h2 id="sensor-title" class="px-4 pt-3 text-base font-semibold text-slate-900">代表性遥感数据</h2>
       <p id="catalog-volume" class="px-4 pb-3 pt-1 text-sm text-slate-600"></p>
