@@ -143,6 +143,22 @@
   <!-- ==================== MAIN WORKSPACE ==================== -->
   <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-4 flex-1">
 
+    <section id="sensor-summary" aria-labelledby="sensor-title" class="mb-5 scroll-mt-24 overflow-hidden rounded-xl border border-slate-200 bg-white">
+      <h2 id="sensor-title" class="px-4 pt-3 text-base font-semibold text-slate-900">代表性遥感数据</h2>
+      <p id="catalog-volume" class="px-4 pb-3 pt-1 text-sm text-slate-600"></p>
+      <div class="overflow-x-auto"><table class="w-full text-left text-xs sm:text-sm">
+        <thead class="bg-slate-50 text-slate-600"><tr><th scope="col" class="p-2 sm:px-4">传感器类型</th><th scope="col" class="p-2 sm:px-4">数据产品</th><th scope="col" class="p-2 sm:px-4">数据量</th><th scope="col" class="p-2 sm:px-4">获取入口</th></tr></thead>
+        <tbody class="divide-y divide-slate-100 text-slate-700">
+          <tr><td class="p-2 sm:px-4">多光谱光学</td><td class="p-2 sm:px-4"><a class="text-blue-700 underline underline-offset-2" href="#source-sentinel_2">L2A 地表反射率影像</a></td><td class="p-2 sm:px-4">单景约 0.5–1 GB；全系列归档达 PB 级</td><td class="p-2 sm:px-4"><a href="https://planetarycomputer.microsoft.com/dataset/sentinel-2-l2a" target="_blank" rel="noopener noreferrer" aria-label="L2A 地表反射率影像官方入口（新标签页）" class="whitespace-nowrap text-blue-700 underline">官方入口 ↗</a></td></tr>
+          <tr><td class="p-2 sm:px-4">高分辨率光学</td><td class="p-2 sm:px-4"><a class="text-blue-700 underline underline-offset-2" href="#source-fmow">fMoW 多时相地物功能分类影像</a></td><td class="p-2 sm:px-4">超过 100 万张影像</td><td class="p-2 sm:px-4"><a href="https://github.com/fMoW/dataset" target="_blank" rel="noopener noreferrer" aria-label="fMoW 多时相地物功能分类影像官方入口（新标签页）" class="whitespace-nowrap text-blue-700 underline">官方入口 ↗</a></td></tr>
+          <tr><td class="p-2 sm:px-4">合成孔径雷达</td><td class="p-2 sm:px-4"><a class="text-blue-700 underline underline-offset-2" href="#source-sentinel_1">C 波段双极化雷达影像</a></td><td class="p-2 sm:px-4">全系列历史归档达 PB 级</td><td class="p-2 sm:px-4"><a href="https://planetarycomputer.microsoft.com/dataset/sentinel-1-rtc" target="_blank" rel="noopener noreferrer" aria-label="C 波段双极化雷达影像官方入口（新标签页）" class="whitespace-nowrap text-blue-700 underline">官方入口 ↗</a></td></tr>
+          <tr><td class="p-2 sm:px-4">合成孔径雷达</td><td class="p-2 sm:px-4"><a class="text-blue-700 underline underline-offset-2" href="#source-umbra_sar">X 波段聚束雷达开放样本</a></td><td class="p-2 sm:px-4">公开样本数千景</td><td class="p-2 sm:px-4"><a href="https://umbra.space/open-data/" target="_blank" rel="noopener noreferrer" aria-label="X 波段聚束雷达开放样本官方入口（新标签页）" class="whitespace-nowrap text-blue-700 underline">官方入口 ↗</a></td></tr>
+          <tr><td class="p-2 sm:px-4">可见光与热红外</td><td class="p-2 sm:px-4"><a class="text-blue-700 underline underline-offset-2" href="#source-modis_viirs">全球地表温度与火点产品</a></td><td class="p-2 sm:px-4">所属多波段观测归档合计达 PB 级</td><td class="p-2 sm:px-4"><a href="https://search.earthdata.nasa.gov/" target="_blank" rel="noopener noreferrer" aria-label="全球地表温度与火点产品官方入口（新标签页）" class="whitespace-nowrap text-blue-700 underline">官方入口 ↗</a></td></tr>
+          <tr><td class="p-2 sm:px-4">多光谱光学与雷达</td><td class="p-2 sm:px-4"><a class="text-blue-700 underline underline-offset-2" href="#source-bigearthnet_v2">BigEarthNet v2.0 土地覆盖配对切片</a></td><td class="p-2 sm:px-4">约 54.9 万对，影像约 110 GiB</td><td class="p-2 sm:px-4"><a href="https://bigearth.net/" target="_blank" rel="noopener noreferrer" aria-label="BigEarthNet v2.0 土地覆盖配对切片官方入口（新标签页）" class="whitespace-nowrap text-blue-700 underline">官方入口 ↗</a></td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
     <!-- Quick Scenario Presets -->
     <section class="mb-3.5">
       <div class="flex items-center gap-1.5 flex-wrap">
@@ -218,25 +234,6 @@
           <button onclick="resetAllFilters()" class="text-xs text-slate-500 hover:text-blue-600 underline underline-offset-2 transition">重置筛选</button>
         </div>
       </div>
-    </section>
-
-    <p id="catalog-volume" class="text-sm font-medium text-slate-700"></p>
-
-    <section id="sensor-summary" aria-labelledby="sensor-title" class="scroll-mt-24 overflow-hidden rounded-xl border border-slate-200 bg-white">
-      <h2 id="sensor-title" class="px-4 py-3 text-base font-semibold text-slate-900">代表性遥感数据</h2>
-      <table class="w-full text-left text-xs sm:text-sm">
-        <thead class="bg-slate-50 text-slate-600">
-          <tr><th scope="col" class="p-2 sm:px-4">传感器类型</th><th scope="col" class="p-2 sm:px-4">代表性数据</th><th scope="col" class="p-2 sm:px-4">数据量</th></tr>
-        </thead>
-        <tbody class="divide-y divide-slate-100 text-slate-700">
-          <tr><td class="p-2 sm:px-4">多光谱光学</td><td class="p-2 sm:px-4">全球陆地多波段影像</td><td class="p-2 sm:px-4">单景约 0.5–1 GB，历史归档达 PB 级</td></tr>
-          <tr><td class="p-2 sm:px-4">高分辨率光学</td><td class="p-2 sm:px-4">多时相地表影像样本</td><td class="p-2 sm:px-4">超过 100 万张影像</td></tr>
-          <tr><td class="p-2 sm:px-4">合成孔径雷达</td><td class="p-2 sm:px-4">全球地表雷达影像</td><td class="p-2 sm:px-4">历史归档达 PB 级</td></tr>
-          <tr><td class="p-2 sm:px-4">合成孔径雷达</td><td class="p-2 sm:px-4">高分辨率雷达影像样本</td><td class="p-2 sm:px-4">公开样本数千景</td></tr>
-          <tr><td class="p-2 sm:px-4">可见光与热红外</td><td class="p-2 sm:px-4">全球逐日观测影像</td><td class="p-2 sm:px-4">多波段历史归档合计达 PB 级</td></tr>
-          <tr><td class="p-2 sm:px-4">多光谱光学与雷达</td><td class="p-2 sm:px-4">配对地表影像切片</td><td class="p-2 sm:px-4">约 54.9 万对，共约 110 GiB</td></tr>
-        </tbody>
-      </table>
     </section>
 
     <!-- Card Gallery View -->
@@ -1524,10 +1521,8 @@ print("Count:", s2.size().getInfo())`
       document.getElementById('total-count').textContent = catalogData.length;
       document.getElementById('header-total-badge').textContent = catalogData.length;
       const includesPbArchive = catalogData.some(item => volumeLabel(item) === 'PB 级');
-      const includesBigEarthNet = catalogData.some(item => item.id === 'bigearthnet_v2');
-      const total = includesPbArchive ? '至少为 PB 量级，去重后的精确容量未知' : '去重后的精确容量未知';
-      document.getElementById('catalog-volume').textContent = '数据总量：' + total
-        + (includesBigEarthNet ? '；其中 BigEarthNet 约 110 GiB。' : '。');
+      document.getElementById('catalog-volume').textContent = `共收录 ${catalogData.length} 个数据源`
+        + (includesPbArchive ? '，部分数据源的历史归档达 PB 级。' : '。');
 
       const cardGrid = document.getElementById('card-grid');
       const tableView = document.getElementById('table-view');
@@ -1727,7 +1722,19 @@ print("Count:", s2.size().getInfo())`
       document.getElementById('detail-modal').classList.remove('hidden');
     }
 
+    function syncDetailLink() {
+      if (location.hash.startsWith('#source-')) {
+        openDetailModal(location.hash.slice(8));
+      } else if (state.activeDetailId) {
+        closeDetailModal();
+      }
+    }
+    window.addEventListener('hashchange', syncDetailLink);
+
     function closeDetailModal() {
+      if (location.hash.startsWith('#source-')) {
+        history.replaceState(null, '', location.pathname + location.search + '#sensor-summary');
+      }
       document.getElementById('detail-modal').classList.add('hidden');
       state.activeDetailId = null;
     }
@@ -2212,6 +2219,7 @@ print("Count:", s2.size().getInfo())`
       renderPresets();
       renderCategoryTabs();
       renderResults();
+      syncDetailLink();
     });
   </script>
 </body>
